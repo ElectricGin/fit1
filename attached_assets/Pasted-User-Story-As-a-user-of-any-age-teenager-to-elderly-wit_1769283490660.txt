@@ -1,0 +1,68 @@
+User Story
+As a user of any age (teenager to elderly) with any fitness level or goal, I want to upload body photos securely so the AI can visually analyze my current physique, posture, and composition → receive objective, personalized recommendations on what to focus on → get a tailored exercise skill tree, daily/weekly workout schedule (e.g., 2-month calendar view), and nutrition plan with calorie/macro tracking via natural chat logging → all while feeling safe about my photos and enjoying a clean, modern, minimal interface.
+Summary
+fit1 is an inclusive, AI-powered fitness companion app that uses computer vision to analyze user-submitted body photos for objective feedback on physique, posture, muscle balance, and progress over time. It personalizes everything—exercise recommendations via a skill-tree progression system, structured multi-week schedules, and nutrition (calorie + macro targets/adjustments)—based on user profile (age, sex, height, weight, activity level, goal) and natural-language chat. The app is fully free, prioritizes extreme privacy for body images, supports all ages with safety guardrails, and maintains a sleek, modern, information-minimal UI (details hidden until requested).
+Top Differentiating Feature
+AI-Powered Visual Body Analysis with Progress Tracking ⭐⭐⭐
+True photo-based body scanning for objective insights (muscle emphasis, posture corrections, composition changes)
+Visual before/after overlays and progress timelines
+No major competitor offers seamless, AI-driven visual analysis tied to full personalized programming (most rely on manual logs)
+Core User Flow
+Onboarding → Sign up/login (username/password) → Mandatory profile form (age, biological sex, height, weight, activity level, primary goal via multiple-choice) → Optional extras via form or chat later.
+First Body Scan → Prompt to take/upload front + side photos (with clear privacy consent & instructions: plain background, minimal clothing for accuracy, etc.) → AI analyzes → Shows key insights + visual highlights (e.g., "Posture: forward head – focus on upper back mobility").
+Personalized Plan Generation → AI creates initial 2-month calendar (daily workouts from skill tree, adjusted for goal/age/safety) + baseline calorie/macro targets.
+Daily/Weekly Use → Home screen: today's workout, quick chat for questions/meal logging ("I ate chicken salad for lunch"), progress dashboard (photos + metrics over time).
+Ongoing Interaction → Conversational AI chat for refinements ("Make it lower impact for my knees"), updates ("Log today's weight"), deeper details on request.
+Check-ins → Configurable prompts (daily/weekly) for weight, measurements, new photos → AI recalibrates plan.
+Profile/Settings → Edit data, view privacy controls (delete photos/history), adjust check-in frequency.
+Functional Requirements
+User Authentication — Secure username/password login; session persistence.
+Profile Management — Mandatory fields at signup; editable anytime; user-configurable check-in cadence (daily/weekly/custom).
+Body Photo Capture & Analysis — In-app camera/upload; process photos for: body composition estimates, posture flags, muscle symmetry, progress comparisons (overlays/delta visuals); store only with explicit consent; strong deletion controls.
+Goal Setting — Multiple-choice primary goal at onboarding; refine via chat.
+Skill Tree — Visual, progressive exercise library (categorized by type: strength, mobility, cardio, etc.); unlock/prioritize nodes based on goal + body analysis (e.g., elderly → more mobility first).
+Schedule Generator — 2-month rolling calendar (daily tasks: workouts, rest, check-ins); adaptive (AI adjusts intensity/volume based on progress/chat feedback).
+Nutrition Tracking — Conversational meal logging ("I ate 2 eggs + avocado toast"); AI estimates calories/macros; provides daily targets + next-meal suggestions; adjusts based on profile/goal/progress.
+Conversational AI — Natural chat interface for all interactions (questions, logging, plan tweaks); always available on home screen.
+Progress Tracking — Timeline view of photos + metrics (weight, estimated body fat, posture score); visual overlays showing changes.
+Privacy Controls — Explicit consent screens for photo processing/storage; one-tap delete all photos; no sharing; transparent data policy in-app.
+Safety Guardrails — Age-based modifications (e.g., lower impact for 60+; consult-doctor prompts for certain conditions if disclosed); no extreme plans.
+Expected Behavior
+After profile completion → AI generates baseline plan instantly (even before first photo).
+Photo upload → Analysis in <30 seconds; shows simple summary first ("Top 3 focus areas: core strength, posture, hamstring flexibility"), details expandable.
+Chat input → Contextual, helpful responses; remembers profile/goal/history.
+Daily open → Shows today's workout + nutrition target + quick-log button.
+Weight/meal update → Plan auto-adjusts (e.g., lower calories if weight loss stalls).
+Elderly/teen edge cases → Softer language, modified exercises (chair-based options), prominent "consult physician" reminders.
+Privacy → Photos never visible outside user's account; user can revoke consent/delete at any time → immediate purge.
+Design/UI Components
+Overall Style — Sleek, modern, minimalist: dark/light mode, high-contrast text, generous whitespace, sans-serif fonts, subtle animations (no clutter).
+Key Screens
+Login/Signup → Clean form.
+Onboarding Profile → Stepper form with progress bar; simple inputs (sliders for height/weight, dropdowns).
+Home Dashboard → Card-based: Today's Plan, Quick Chat bubble, Progress Snapshot (small photo carousel + metrics).
+Body Scan → Camera preview with pose guides; post-analysis: annotated body image (highlight zones), summary bullets.
+Skill Tree → Interactive node graph (zoomable, color-coded by category/unlocked status).
+Calendar → Scrollable 2-month grid; tap day for details.
+Chat Interface → Full-screen messenger style (user bubbles right, AI left; quick-reply suggestions).
+Nutrition Log → Chat-driven; optional visual food gallery if user wants.
+Settings → Privacy section prominent (photo management, data export/delete).
+No excess info on any screen—details behind taps/"Tell me more" prompts.
+Acceptance Criteria
+User can complete onboarding in <3 minutes.
+Mandatory profile fields block plan generation until filled.
+First photo analysis returns insights matching goal/profile (validated via test cases).
+Chat correctly logs meals → updates daily targets.
+Schedule regenerates/adapts after profile or progress update.
+Deleting photos removes them from storage and progress views immediately.
+App displays age-appropriate safety messages (e.g., "For users 65+: consider low-impact alternatives").
+UI remains clean: no more than 3–4 primary actions per screen.
+All features work offline for viewing plans (sync when online for AI updates).
+Success Metrics
+Engagement — DAU/MAU > 40%; average sessions per user/week > 5.
+Retention — Day 7 retention > 35%; Day 30 > 20%.
+Core Feature Usage — % users uploading ≥2 progress photos in first 30 days > 50%.
+Personalization Satisfaction — NPS from in-app surveys > 40; chat satisfaction rating (thumbs up/down) > 80%.
+Privacy Trust — <1% of users delete account due to privacy concerns; high % accepting photo consent.
+Health Outcomes (self-reported) — % users reporting progress toward goal after 8 weeks > 60%.
+This PRD provides a complete blueprint—ready for design mocks, engineering scoping, or iteration. Let me know what you'd like to refine next (e.g., add monetization path later, expand on specific screens, or prioritize MVP scope).
