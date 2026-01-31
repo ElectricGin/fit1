@@ -413,8 +413,8 @@ export async function registerRoutes(
 
   app.get("/api/workouts/schedule/:startDate/:endDate", requireAuth, async (req, res) => {
     try {
-      const start = new Date(req.params.startDate);
-      const end = new Date(req.params.endDate);
+      const start = new Date(req.params.startDate as string);
+      const end = new Date(req.params.endDate as string);
 
       const schedules = await storage.getWorkoutSchedules(req.session.userId!, start, end);
       res.json(schedules);
