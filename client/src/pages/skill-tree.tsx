@@ -198,11 +198,25 @@ function SkillDetails({
         )}
 
         {isCompleted && (
-          <div className="text-center">
-            <div className="inline-flex items-center gap-2 text-primary">
-              <Star className="w-5 h-5 fill-current" />
-              <span className="font-medium">Skill Mastered!</span>
+          <div className="space-y-3">
+            <div className="text-center">
+              <div className="inline-flex items-center gap-2 text-primary">
+                <Star className="w-5 h-5 fill-current" />
+                <span className="font-medium">Skill Mastered!</span>
+              </div>
             </div>
+            <Button 
+              variant="outline"
+              className="w-full" 
+              onClick={() => onAddToCalendar(node)}
+              data-testid="button-practice-again"
+            >
+              <CalendarPlus className="w-4 h-4 mr-2" />
+              Practice Again
+            </Button>
+            <p className="text-xs text-muted-foreground text-center">
+              Continue practicing to maintain your skills
+            </p>
           </div>
         )}
       </CardContent>
