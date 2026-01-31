@@ -399,6 +399,44 @@ export async function registerRoutes(
     }
   });
 
+  app.post("/api/skill-tree/:nodeId/schedule", requireAuth, async (req, res) => {
+    try {
+      const nodeId = parseInt(req.params.nodeId as string);
+      const scheduleSchema = z.object({
+        date: z.string().transform(s => new Date(s)),
+        xpReward: z.number().min(1).default(25),
+      });
+      
+      const parsed = scheduleSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ message: "Invalid input", errors: parsed.error.errors });
+      }
+
+      const nodes = await storage.getSkillTreeNodes();
+      const node = nodes.find(n => n.id === nodeId);
+      
+      if (!node) {
+        return res.status(404).json({ message: "Skill node not found" });
+      }
+
+      const schedule = await storage.createWorkoutSchedule({
+        userId: req.session.userId!,
+        date: parsed.data.date,
+        workoutType: node.category,
+        title: node.name,
+        description: node.description || `Practice ${node.name} to earn ${parsed.data.xpReward} XP`,
+        duration: 15,
+        skillNodeId: nodeId,
+        xpReward: parsed.data.xpReward,
+      });
+
+      res.json(schedule);
+    } catch (error) {
+      console.error("Schedule skill workout error:", error);
+      res.status(500).json({ message: "Failed to schedule workout" });
+    }
+  });
+
   // ==================== WORKOUT ROUTES ====================
 
   app.get("/api/workouts/today", requireAuth, async (req, res) => {

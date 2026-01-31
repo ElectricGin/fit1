@@ -93,6 +93,8 @@ export const workoutSchedules = pgTable("workout_schedules", {
   isCompleted: boolean("is_completed").default(false),
   completedAt: timestamp("completed_at"),
   exercises: json("exercises"), // Array of exercise details
+  skillNodeId: integer("skill_node_id").references(() => skillTreeNodes.id), // Link to skill tree for XP tracking
+  xpReward: integer("xp_reward").default(25), // XP earned when completed
 });
 
 // Nutrition logs

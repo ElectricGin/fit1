@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { 
   Dumbbell, Heart, Zap, Wind, Activity, Lock, CheckCircle, 
-  ChevronRight, Star, Target
+  ChevronRight, Star, Target, CalendarPlus
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,6 +10,13 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Calendar } from "@/components/ui/calendar";
+import { 
+  Dialog, DialogContent, DialogDescription, DialogFooter, 
+  DialogHeader, DialogTitle 
+} from "@/components/ui/dialog";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { SkillTreeNode, UserSkillProgress, Exercise } from "@shared/schema";
 
 interface SkillNodeWithProgress extends SkillTreeNode {
@@ -98,16 +105,18 @@ function SkillNode({
 
 function SkillDetails({ 
   node, 
-  onClose 
+  onClose,
+  onAddToCalendar
 }: { 
   node: SkillNodeWithProgress | null; 
   onClose: () => void;
+  onAddToCalendar: (node: SkillNodeWithProgress) => void;
 }) {
   if (!node) return null;
 
   const config = categoryConfig[node.category as keyof typeof categoryConfig] || categoryConfig.strength;
   const Icon = config.icon;
-  const isUnlocked = node.progress?.isUnlocked;
+  const isUnlocked = node.progress?.isUnlocked ?? node.level === 1;
   const isCompleted = node.progress?.completedAt;
 
   return (
@@ -164,12 +173,21 @@ function SkillDetails({
           </div>
         )}
 
-        {/* Action button */}
+        {/* Action buttons */}
         {isUnlocked && !isCompleted && (
-          <Button className="w-full" data-testid="button-start-exercise">
-            <Target className="w-4 h-4 mr-2" />
-            Start Exercise
-          </Button>
+          <div className="space-y-2">
+            <Button 
+              className="w-full" 
+              onClick={() => onAddToCalendar(node)}
+              data-testid="button-add-to-calendar"
+            >
+              <CalendarPlus className="w-4 h-4 mr-2" />
+              Add to Calendar
+            </Button>
+            <p className="text-xs text-muted-foreground text-center">
+              Complete this exercise on the calendar to earn 25 XP
+            </p>
+          </div>
         )}
 
         {!isUnlocked && (
@@ -195,10 +213,51 @@ function SkillDetails({
 export default function SkillTreePage() {
   const [selectedNode, setSelectedNode] = useState<SkillNodeWithProgress | null>(null);
   const [activeCategory, setActiveCategory] = useState("all");
+  const [scheduleDialogOpen, setScheduleDialogOpen] = useState(false);
+  const [nodeToSchedule, setNodeToSchedule] = useState<SkillNodeWithProgress | null>(null);
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
+  const { toast } = useToast();
 
   const { data: skillNodes = [], isLoading } = useQuery<SkillNodeWithProgress[]>({
     queryKey: ["/api/skill-tree"],
   });
+
+  const scheduleMutation = useMutation({
+    mutationFn: async ({ nodeId, date }: { nodeId: number; date: Date }) => {
+      return apiRequest("POST", `/api/skill-tree/${nodeId}/schedule`, {
+        date: date.toISOString(),
+        xpReward: 25,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/workouts/schedule"] });
+      toast({
+        title: "Exercise scheduled!",
+        description: `${nodeToSchedule?.name} has been added to your calendar. Complete it to earn 25 XP!`,
+      });
+      setScheduleDialogOpen(false);
+      setNodeToSchedule(null);
+    },
+    onError: () => {
+      toast({
+        title: "Failed to schedule",
+        description: "There was an error adding the exercise to your calendar.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleAddToCalendar = (node: SkillNodeWithProgress) => {
+    setNodeToSchedule(node);
+    setSelectedDate(new Date());
+    setScheduleDialogOpen(true);
+  };
+
+  const handleScheduleConfirm = () => {
+    if (nodeToSchedule && selectedDate) {
+      scheduleMutation.mutate({ nodeId: nodeToSchedule.id, date: selectedDate });
+    }
+  };
 
   const categories = ["all", "strength", "cardio", "mobility", "flexibility", "balance"];
 
@@ -304,7 +363,11 @@ export default function SkillTreePage() {
         {/* Details panel */}
         <div className="hidden lg:block">
           {selectedNode ? (
-            <SkillDetails node={selectedNode} onClose={() => setSelectedNode(null)} />
+            <SkillDetails 
+              node={selectedNode} 
+              onClose={() => setSelectedNode(null)} 
+              onAddToCalendar={handleAddToCalendar}
+            />
           ) : (
             <Card>
               <CardContent className="py-12 text-center">
@@ -317,6 +380,47 @@ export default function SkillTreePage() {
           )}
         </div>
       </div>
+
+      {/* Schedule Dialog */}
+      <Dialog open={scheduleDialogOpen} onOpenChange={setScheduleDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Schedule Exercise</DialogTitle>
+            <DialogDescription>
+              Choose a date to add "{nodeToSchedule?.name}" to your calendar. 
+              Complete it to earn 25 XP!
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="flex justify-center py-4">
+            <Calendar
+              mode="single"
+              selected={selectedDate}
+              onSelect={setSelectedDate}
+              disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
+              className="rounded-md border"
+              data-testid="schedule-calendar"
+            />
+          </div>
+
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button 
+              variant="outline" 
+              onClick={() => setScheduleDialogOpen(false)}
+              data-testid="button-cancel-schedule"
+            >
+              Cancel
+            </Button>
+            <Button 
+              onClick={handleScheduleConfirm}
+              disabled={!selectedDate || scheduleMutation.isPending}
+              data-testid="button-confirm-schedule"
+            >
+              {scheduleMutation.isPending ? "Scheduling..." : "Add to Calendar"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

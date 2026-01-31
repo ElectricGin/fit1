@@ -240,7 +240,8 @@ export default function CalendarPage() {
       queryClient.invalidateQueries({ queryKey: ["/api/workouts/schedule"] });
       queryClient.invalidateQueries({ queryKey: ["/api/workouts/today"] });
       queryClient.invalidateQueries({ queryKey: ["/api/stats/weekly"] });
-      toast({ title: "Workout completed!", description: "Great job!" });
+      queryClient.invalidateQueries({ queryKey: ["/api/skill-tree"] });
+      toast({ title: "Workout completed!", description: "Great job! XP earned for your progress." });
     },
     onError: () => {
       toast({

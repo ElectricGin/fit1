@@ -287,6 +287,13 @@ export class DatabaseStorage implements IStorage {
       .where(eq(workoutSchedules.id, id))
       .returning();
 
+    // If workout is linked to a skill node, award XP directly
+    if (workout.skillNodeId) {
+      const xpReward = workout.xpReward || 25;
+      await this.updateSkillProgress(userId, workout.skillNodeId, xpReward);
+    }
+
+    // Also handle legacy exercise-based XP
     const exercisesData = workout.exercises as Array<{ exerciseId?: number; id?: number }> | null;
     if (exercisesData && Array.isArray(exercisesData)) {
       const XP_PER_EXERCISE = 25;
