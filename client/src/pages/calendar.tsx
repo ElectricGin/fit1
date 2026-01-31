@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { 
   ChevronLeft, ChevronRight, Dumbbell, Heart, Wind, 
   Coffee, CheckCircle, Clock, Flame
@@ -104,11 +105,13 @@ function CalendarDay({
 function WorkoutDetails({ 
   date, 
   workouts,
-  onComplete
+  onComplete,
+  onAddWorkout
 }: { 
   date: Date | null; 
   workouts: WorkoutSchedule[];
   onComplete: (id: number) => void;
+  onAddWorkout: () => void;
 }) {
   if (!date) {
     return (
@@ -139,7 +142,7 @@ function WorkoutDetails({
         <CardContent className="text-center py-8">
           <Coffee className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
           <p className="text-muted-foreground mb-4">Rest day! Recovery is important.</p>
-          <Button variant="outline" data-testid="button-add-workout">
+          <Button variant="outline" data-testid="button-add-workout" onClick={onAddWorkout}>
             Add Workout
           </Button>
         </CardContent>
@@ -220,6 +223,7 @@ export default function CalendarPage() {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<Date | null>(new Date());
   const { toast } = useToast();
+  const [, navigate] = useLocation();
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
@@ -384,6 +388,7 @@ export default function CalendarPage() {
             date={selectedDate}
             workouts={selectedDateWorkouts}
             onComplete={(id) => completeWorkout.mutate(id)}
+            onAddWorkout={() => navigate("/skill-tree")}
           />
         </div>
       </div>
