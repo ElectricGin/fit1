@@ -8,9 +8,14 @@ The application targets users of any age (teenager to elderly) with any fitness 
 
 ## Recent Changes (January 2026)
 
+- **Add to Calendar Feature**: Users can now schedule exercises from the Skill Tree directly to their calendar
+  - Click on any unlocked skill, then "Add to Calendar" to schedule it for a specific date
+  - Completing a scheduled workout awards 25 XP to that skill's progress
+  - Workouts linked to skills have `skillNodeId` and `xpReward` fields for tracking
 - **Skill Tree XP Progression**: Completing workouts now awards 25 XP per exercise to the corresponding skill tree node
   - Skills are automatically marked as completed when XP reaches the required amount
   - Child skills unlock when parent skills are completed
+- Added POST /api/skill-tree/:nodeId/schedule endpoint for scheduling skill exercises to calendar
 - Added POST /api/workouts/schedule endpoint for creating workouts via API
 - Added path-based GET /api/workouts/schedule/:startDate/:endDate for calendar date ranges
 - Implemented full feature set: Auth, Onboarding, Dashboard, AI Chat, Body Scan, Skill Tree, Calendar, Nutrition, Progress, Settings
