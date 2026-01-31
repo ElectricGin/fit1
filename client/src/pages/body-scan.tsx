@@ -1,8 +1,8 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { 
-  Camera, Upload, CheckCircle, AlertCircle, Loader2, 
-  Shield, Trash2, Eye, ImageIcon, ChevronRight
+  Camera, CheckCircle, AlertCircle, Loader2, 
+  Shield, ImageIcon, ChevronRight
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,6 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
+import { CameraCapture } from "@/components/CameraCapture";
 import type { BodyScan } from "@shared/schema";
 
 interface AnalysisResult {
@@ -94,71 +95,6 @@ function ConsentDialog({
   );
 }
 
-function PhotoUploader({
-  label,
-  photo,
-  onUpload,
-  onRemove,
-}: {
-  label: string;
-  photo: string | null;
-  onUpload: (file: File) => void;
-  onRemove: () => void;
-}) {
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      onUpload(file);
-    }
-  };
-
-  return (
-    <div className="space-y-2">
-      <Label>{label}</Label>
-      <div 
-        className="aspect-[3/4] rounded-md border-2 border-dashed flex items-center justify-center overflow-hidden cursor-pointer hover-elevate"
-        onClick={() => inputRef.current?.click()}
-        data-testid={`upload-${label.toLowerCase().replace(/\s/g, "-")}`}
-      >
-        {photo ? (
-          <div className="relative w-full h-full group">
-            <img 
-              src={photo} 
-              alt={label} 
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-              <Button 
-                variant="secondary" 
-                size="icon"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onRemove();
-                }}
-              >
-                <Trash2 className="w-4 h-4" />
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <div className="text-center p-6">
-            <Camera className="w-10 h-10 text-muted-foreground mx-auto mb-2" />
-            <p className="text-sm text-muted-foreground">Click to upload</p>
-          </div>
-        )}
-      </div>
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/*"
-        className="hidden"
-        onChange={handleFileChange}
-      />
-    </div>
-  );
-}
 
 function AnalysisResults({ scan }: { scan: BodyScan }) {
   const analysis = scan.analysisResult as AnalysisResult | null;
@@ -329,19 +265,14 @@ export default function BodyScanPage() {
     },
   });
 
-  const handlePhotoUpload = (type: "front" | "side") => (file: File) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const dataUrl = e.target?.result as string;
-      if (type === "front") {
-        setFrontPhoto(dataUrl);
-        setFrontFile(file);
-      } else {
-        setSidePhoto(dataUrl);
-        setSideFile(file);
-      }
-    };
-    reader.readAsDataURL(file);
+  const handlePhotoCapture = (type: "front" | "side") => (dataUrl: string, file: File) => {
+    if (type === "front") {
+      setFrontPhoto(dataUrl);
+      setFrontFile(file);
+    } else {
+      setSidePhoto(dataUrl);
+      setSideFile(file);
+    }
   };
 
   if (isLoading) {
@@ -369,33 +300,33 @@ export default function BodyScanPage() {
       <div>
         <h1 className="text-2xl font-bold" data-testid="text-body-scan-title">Body Scan</h1>
         <p className="text-muted-foreground">
-          Upload photos for AI-powered body analysis
+          Use your camera to capture photos for AI-powered body analysis
         </p>
       </div>
 
       {/* Upload section */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Upload New Scan</CardTitle>
+          <CardTitle className="text-lg">Capture New Scan</CardTitle>
           <CardDescription>
-            For best results, use a plain background and wear form-fitting clothing
+            Use your camera to take photos. For best results, use a plain background and wear form-fitting clothing.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="grid grid-cols-2 gap-6">
-            <PhotoUploader
+            <CameraCapture
               label="Front View"
               photo={frontPhoto}
-              onUpload={handlePhotoUpload("front")}
+              onCapture={handlePhotoCapture("front")}
               onRemove={() => {
                 setFrontPhoto(null);
                 setFrontFile(null);
               }}
             />
-            <PhotoUploader
+            <CameraCapture
               label="Side View"
               photo={sidePhoto}
-              onUpload={handlePhotoUpload("side")}
+              onCapture={handlePhotoCapture("side")}
               onRemove={() => {
                 setSidePhoto(null);
                 setSideFile(null);
