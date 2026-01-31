@@ -56,37 +56,37 @@ export async function seedDatabase() {
   // Seed skill tree nodes
   const skillTreeData = [
     // Strength Tree
-    { name: "Push-up Basics", category: "strength", level: 1, xpRequired: 100, description: "Master the foundation of upper body strength", exerciseId: insertedExercises[0].id },
-    { name: "Wall Push-up Master", category: "strength", level: 1, xpRequired: 50, description: "Perfect for beginners or warm-ups", exerciseId: insertedExercises[1].id },
-    { name: "Squat Foundation", category: "strength", level: 1, xpRequired: 100, description: "Build strong legs and glutes", exerciseId: insertedExercises[2].id },
-    { name: "Chair Squat Pro", category: "strength", level: 1, xpRequired: 50, description: "Assisted squatting with perfect form", exerciseId: insertedExercises[3].id },
-    { name: "Lunge Warrior", category: "strength", level: 1, xpRequired: 100, description: "Single leg strength and balance", exerciseId: insertedExercises[4].id },
-    { name: "Diamond Push-up", category: "strength", level: 2, xpRequired: 200, description: "Advanced tricep targeting", exerciseId: insertedExercises[5].id, parentNodeId: 1 },
-    { name: "Bulgarian Master", category: "strength", level: 2, xpRequired: 200, description: "Elite single-leg training", exerciseId: insertedExercises[6].id, parentNodeId: 3 },
-    { name: "Plank Champion", category: "strength", level: 2, xpRequired: 150, description: "Core stability mastery", exerciseId: insertedExercises[7].id },
+    { name: "Push-ups", category: "strength", level: 1, xpRequired: 100, description: "Master the foundation of upper body strength", exerciseId: insertedExercises[0].id },
+    { name: "Wall Push-ups", category: "strength", level: 1, xpRequired: 50, description: "Perfect for beginners or warm-ups", exerciseId: insertedExercises[1].id },
+    { name: "Squats", category: "strength", level: 1, xpRequired: 100, description: "Build strong legs and glutes", exerciseId: insertedExercises[2].id },
+    { name: "Chair Squats", category: "strength", level: 1, xpRequired: 50, description: "Assisted squatting with perfect form", exerciseId: insertedExercises[3].id },
+    { name: "Lunges", category: "strength", level: 1, xpRequired: 100, description: "Single leg strength and balance", exerciseId: insertedExercises[4].id },
+    { name: "Diamond Push-ups", category: "strength", level: 2, xpRequired: 200, description: "Advanced tricep targeting", exerciseId: insertedExercises[5].id, parentNodeId: 1 },
+    { name: "Bulgarian Split Squats", category: "strength", level: 2, xpRequired: 200, description: "Elite single-leg training", exerciseId: insertedExercises[6].id, parentNodeId: 3 },
+    { name: "Plank", category: "strength", level: 2, xpRequired: 150, description: "Core stability mastery", exerciseId: insertedExercises[7].id },
     
     // Cardio Tree
     { name: "Jumping Jacks", category: "cardio", level: 1, xpRequired: 80, description: "Classic full-body cardio", exerciseId: insertedExercises[8].id },
-    { name: "March Master", category: "cardio", level: 1, xpRequired: 60, description: "Low-impact cardio option", exerciseId: insertedExercises[9].id },
-    { name: "High Knee Pro", category: "cardio", level: 2, xpRequired: 150, description: "Intensive cardio training", exerciseId: insertedExercises[10].id, parentNodeId: 9 },
-    { name: "Mountain Climber", category: "cardio", level: 2, xpRequired: 180, description: "Full body cardio challenge", exerciseId: insertedExercises[11].id, parentNodeId: 9 },
+    { name: "March in Place", category: "cardio", level: 1, xpRequired: 60, description: "Low-impact cardio option", exerciseId: insertedExercises[9].id },
+    { name: "High Knees", category: "cardio", level: 2, xpRequired: 150, description: "Intensive cardio training", exerciseId: insertedExercises[10].id, parentNodeId: 9 },
+    { name: "Mountain Climbers", category: "cardio", level: 2, xpRequired: 180, description: "Full body cardio challenge", exerciseId: insertedExercises[11].id, parentNodeId: 9 },
     
     // Mobility Tree
-    { name: "Neck Freedom", category: "mobility", level: 1, xpRequired: 40, description: "Release neck tension", exerciseId: insertedExercises[12].id },
-    { name: "Shoulder Flow", category: "mobility", level: 1, xpRequired: 40, description: "Improve shoulder mobility", exerciseId: insertedExercises[13].id },
-    { name: "Hip Opener", category: "mobility", level: 1, xpRequired: 60, description: "Free up tight hips", exerciseId: insertedExercises[14].id },
-    { name: "Spine Wave", category: "mobility", level: 2, xpRequired: 80, description: "Spinal flexibility flow", exerciseId: insertedExercises[15].id, parentNodeId: 13 },
+    { name: "Neck Rolls", category: "mobility", level: 1, xpRequired: 40, description: "Release neck tension", exerciseId: insertedExercises[12].id },
+    { name: "Arm Circles", category: "mobility", level: 1, xpRequired: 40, description: "Improve shoulder mobility", exerciseId: insertedExercises[13].id },
+    { name: "Hip Circles", category: "mobility", level: 1, xpRequired: 60, description: "Free up tight hips", exerciseId: insertedExercises[14].id },
+    { name: "Cat-Cow Stretch", category: "mobility", level: 2, xpRequired: 80, description: "Spinal flexibility flow", exerciseId: insertedExercises[15].id, parentNodeId: 13 },
     
     // Flexibility Tree
-    { name: "Hamstring Flex", category: "flexibility", level: 1, xpRequired: 50, description: "Lengthen tight hamstrings", exerciseId: insertedExercises[16].id },
-    { name: "Quad Stretch Pro", category: "flexibility", level: 1, xpRequired: 50, description: "Open up the front of legs", exerciseId: insertedExercises[17].id },
-    { name: "Chest Opener", category: "flexibility", level: 1, xpRequired: 50, description: "Counter desk posture", exerciseId: insertedExercises[18].id },
-    { name: "Hip Flexor Release", category: "flexibility", level: 2, xpRequired: 80, description: "Deep hip flexibility", exerciseId: insertedExercises[19].id, parentNodeId: 17 },
+    { name: "Hamstring Stretch", category: "flexibility", level: 1, xpRequired: 50, description: "Lengthen tight hamstrings", exerciseId: insertedExercises[16].id },
+    { name: "Quad Stretch", category: "flexibility", level: 1, xpRequired: 50, description: "Open up the front of legs", exerciseId: insertedExercises[17].id },
+    { name: "Chest Stretch", category: "flexibility", level: 1, xpRequired: 50, description: "Counter desk posture", exerciseId: insertedExercises[18].id },
+    { name: "Hip Flexor Stretch", category: "flexibility", level: 2, xpRequired: 80, description: "Deep hip flexibility", exerciseId: insertedExercises[19].id, parentNodeId: 17 },
     
     // Balance Tree
-    { name: "One Leg Stand", category: "balance", level: 1, xpRequired: 60, description: "Foundation of balance", exerciseId: insertedExercises[20].id },
-    { name: "Tightrope Walk", category: "balance", level: 1, xpRequired: 70, description: "Linear balance challenge", exerciseId: insertedExercises[21].id },
-    { name: "Tree Pose Master", category: "balance", level: 2, xpRequired: 120, description: "Advanced yoga balance", exerciseId: insertedExercises[22].id, parentNodeId: 21 },
+    { name: "Single Leg Stand", category: "balance", level: 1, xpRequired: 60, description: "Foundation of balance", exerciseId: insertedExercises[20].id },
+    { name: "Heel-to-Toe Walk", category: "balance", level: 1, xpRequired: 70, description: "Linear balance challenge", exerciseId: insertedExercises[21].id },
+    { name: "Tree Pose", category: "balance", level: 2, xpRequired: 120, description: "Advanced yoga balance", exerciseId: insertedExercises[22].id, parentNodeId: 21 },
   ];
 
   const insertedNodes = await db.insert(skillTreeNodes).values(skillTreeData).returning();
