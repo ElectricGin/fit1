@@ -411,6 +411,19 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/workouts/schedule/:startDate/:endDate", requireAuth, async (req, res) => {
+    try {
+      const start = new Date(req.params.startDate);
+      const end = new Date(req.params.endDate);
+
+      const schedules = await storage.getWorkoutSchedules(req.session.userId!, start, end);
+      res.json(schedules);
+    } catch (error) {
+      console.error("Get workout schedule error:", error);
+      res.status(500).json({ message: "Failed to get workout schedule" });
+    }
+  });
+
   app.get("/api/workouts/schedule", requireAuth, async (req, res) => {
     try {
       const { startDate, endDate } = req.query;
@@ -425,9 +438,34 @@ export async function registerRoutes(
     }
   });
 
+  app.post("/api/workouts/schedule", requireAuth, async (req, res) => {
+    try {
+      const clientSchema = insertWorkoutScheduleSchema.omit({ userId: true }).extend({
+        date: z.string().transform(s => new Date(s)),
+      });
+      
+      const parsed = clientSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ message: "Invalid input", errors: parsed.error.errors });
+      }
+      
+      const schedule = await storage.createWorkoutSchedule({
+        ...parsed.data,
+        userId: req.session.userId!,
+      });
+      res.json(schedule);
+    } catch (error) {
+      console.error("Create workout schedule error:", error);
+      res.status(500).json({ message: "Failed to create workout schedule" });
+    }
+  });
+
   app.patch("/api/workouts/:id/complete", requireAuth, async (req, res) => {
     try {
-      const workout = await storage.completeWorkout(parseInt(req.params.id as string));
+      const workout = await storage.completeWorkoutWithXP(
+        parseInt(req.params.id as string),
+        req.session.userId!
+      );
       if (!workout) {
         return res.status(404).json({ message: "Workout not found" });
       }

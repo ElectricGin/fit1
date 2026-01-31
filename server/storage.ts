@@ -36,14 +36,17 @@ export interface IStorage {
 
   // Skill Tree
   getSkillTreeNodes(): Promise<SkillTreeNode[]>;
+  getSkillNodeByExerciseId(exerciseId: number): Promise<SkillTreeNode | undefined>;
   getUserSkillProgress(userId: string): Promise<UserSkillProgress[]>;
   updateSkillProgress(userId: string, nodeId: number, xpEarned: number): Promise<UserSkillProgress>;
+  unlockChildSkills(userId: string, parentNodeId: number): Promise<void>;
 
   // Workout Schedules
   getWorkoutSchedules(userId: string, startDate: Date, endDate: Date): Promise<WorkoutSchedule[]>;
   getTodayWorkout(userId: string): Promise<WorkoutSchedule | undefined>;
   createWorkoutSchedule(schedule: InsertWorkoutSchedule): Promise<WorkoutSchedule>;
   completeWorkout(id: number): Promise<WorkoutSchedule | undefined>;
+  completeWorkoutWithXP(id: number, userId: string): Promise<WorkoutSchedule | undefined>;
 
   // Nutrition
   getNutritionLogs(userId: string, date?: Date): Promise<NutritionLog[]>;
@@ -156,25 +159,78 @@ export class DatabaseStorage implements IStorage {
     return db.select().from(skillTreeNodes).orderBy(skillTreeNodes.level, skillTreeNodes.category);
   }
 
+  async getSkillNodeByExerciseId(exerciseId: number): Promise<SkillTreeNode | undefined> {
+    const [node] = await db.select().from(skillTreeNodes)
+      .where(eq(skillTreeNodes.exerciseId, exerciseId))
+      .limit(1);
+    return node || undefined;
+  }
+
   async getUserSkillProgress(userId: string): Promise<UserSkillProgress[]> {
     return db.select().from(userSkillProgress).where(eq(userSkillProgress.userId, userId));
   }
 
   async updateSkillProgress(userId: string, nodeId: number, xpEarned: number): Promise<UserSkillProgress> {
+    const [node] = await db.select().from(skillTreeNodes).where(eq(skillTreeNodes.id, nodeId));
+    const xpRequired = node?.xpRequired || 0;
+    
     const existing = await db.select().from(userSkillProgress)
       .where(and(eq(userSkillProgress.userId, userId), eq(userSkillProgress.nodeId, nodeId)));
     
     if (existing.length > 0) {
+      const newXp = existing[0].xpEarned! + xpEarned;
+      const isCompleted = newXp >= xpRequired;
+      
       const [updated] = await db.update(userSkillProgress)
-        .set({ xpEarned: existing[0].xpEarned! + xpEarned, isUnlocked: true })
+        .set({ 
+          xpEarned: newXp, 
+          isUnlocked: true,
+          completedAt: isCompleted && !existing[0].completedAt ? new Date() : existing[0].completedAt
+        })
         .where(and(eq(userSkillProgress.userId, userId), eq(userSkillProgress.nodeId, nodeId)))
         .returning();
+      
+      if (isCompleted && !existing[0].completedAt) {
+        await this.unlockChildSkills(userId, nodeId);
+      }
+      
       return updated;
     } else {
+      const isCompleted = xpEarned >= xpRequired;
       const [created] = await db.insert(userSkillProgress)
-        .values({ userId, nodeId, xpEarned, isUnlocked: true })
+        .values({ 
+          userId, 
+          nodeId, 
+          xpEarned, 
+          isUnlocked: true,
+          completedAt: isCompleted ? new Date() : undefined
+        })
         .returning();
+      
+      if (isCompleted) {
+        await this.unlockChildSkills(userId, nodeId);
+      }
+      
       return created;
+    }
+  }
+
+  async unlockChildSkills(userId: string, parentNodeId: number): Promise<void> {
+    const childNodes = await db.select().from(skillTreeNodes)
+      .where(eq(skillTreeNodes.parentNodeId, parentNodeId));
+    
+    for (const child of childNodes) {
+      const existing = await db.select().from(userSkillProgress)
+        .where(and(eq(userSkillProgress.userId, userId), eq(userSkillProgress.nodeId, child.id)));
+      
+      if (existing.length === 0) {
+        await db.insert(userSkillProgress)
+          .values({ userId, nodeId: child.id, xpEarned: 0, isUnlocked: true });
+      } else if (!existing[0].isUnlocked) {
+        await db.update(userSkillProgress)
+          .set({ isUnlocked: true })
+          .where(and(eq(userSkillProgress.userId, userId), eq(userSkillProgress.nodeId, child.id)));
+      }
     }
   }
 
@@ -215,6 +271,37 @@ export class DatabaseStorage implements IStorage {
       .set({ isCompleted: true, completedAt: new Date() })
       .where(eq(workoutSchedules.id, id))
       .returning();
+    return updated || undefined;
+  }
+
+  async completeWorkoutWithXP(id: number, userId: string): Promise<WorkoutSchedule | undefined> {
+    const [workout] = await db.select().from(workoutSchedules)
+      .where(eq(workoutSchedules.id, id));
+    
+    if (!workout || workout.isCompleted) {
+      return workout || undefined;
+    }
+
+    const [updated] = await db.update(workoutSchedules)
+      .set({ isCompleted: true, completedAt: new Date() })
+      .where(eq(workoutSchedules.id, id))
+      .returning();
+
+    const exercisesData = workout.exercises as Array<{ exerciseId?: number; id?: number }> | null;
+    if (exercisesData && Array.isArray(exercisesData)) {
+      const XP_PER_EXERCISE = 25;
+      
+      for (const exercise of exercisesData) {
+        const exerciseId = exercise.exerciseId || exercise.id;
+        if (exerciseId) {
+          const skillNode = await this.getSkillNodeByExerciseId(exerciseId);
+          if (skillNode) {
+            await this.updateSkillProgress(userId, skillNode.id, XP_PER_EXERCISE);
+          }
+        }
+      }
+    }
+
     return updated || undefined;
   }
 

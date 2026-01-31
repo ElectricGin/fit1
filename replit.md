@@ -8,6 +8,11 @@ The application targets users of any age (teenager to elderly) with any fitness 
 
 ## Recent Changes (January 2026)
 
+- **Skill Tree XP Progression**: Completing workouts now awards 25 XP per exercise to the corresponding skill tree node
+  - Skills are automatically marked as completed when XP reaches the required amount
+  - Child skills unlock when parent skills are completed
+- Added POST /api/workouts/schedule endpoint for creating workouts via API
+- Added path-based GET /api/workouts/schedule/:startDate/:endDate for calendar date ranges
 - Implemented full feature set: Auth, Onboarding, Dashboard, AI Chat, Body Scan, Skill Tree, Calendar, Nutrition, Progress, Settings
 - Added Zod validation to all mutating API routes for data integrity
 - Seeded database with 23 exercises and 23 skill tree nodes across 5 categories (strength, cardio, mobility, flexibility, balance)
