@@ -18,8 +18,9 @@ import { apiRequest } from "@/lib/queryClient";
 const profileSchema = z.object({
   age: z.number().min(13, "Must be at least 13 years old").max(120, "Please enter a valid age"),
   biologicalSex: z.enum(["male", "female"]),
-  heightCm: z.number().min(100, "Please enter a valid height").max(250, "Please enter a valid height"),
-  weightKg: z.number().min(30, "Please enter a valid weight").max(300, "Please enter a valid weight"),
+  heightFt: z.number().min(3, "Please enter a valid height").max(8, "Please enter a valid height"),
+  heightIn: z.number().min(0).max(11).default(0),
+  weightLb: z.number().min(50, "Please enter a valid weight").max(700, "Please enter a valid weight"),
   activityLevel: z.enum(["sedentary", "light", "moderate", "active", "very_active"]),
   primaryGoal: z.enum(["lose_weight", "build_muscle", "improve_fitness", "maintain", "flexibility"]),
 });
@@ -61,8 +62,9 @@ export default function OnboardingPage() {
     defaultValues: {
       age: undefined,
       biologicalSex: undefined,
-      heightCm: undefined,
-      weightKg: undefined,
+      heightFt: undefined,
+      heightIn: 0,
+      weightLb: undefined,
       activityLevel: undefined,
       primaryGoal: undefined,
     },
@@ -76,7 +78,7 @@ export default function OnboardingPage() {
       case 1:
         return values.age && values.biologicalSex;
       case 2:
-        return values.heightCm && values.weightKg;
+        return values.heightFt && values.weightLb;
       case 3:
         return values.activityLevel;
       case 4:
@@ -98,13 +100,22 @@ export default function OnboardingPage() {
     }
   };
 
-  const onSubmit = async (data: ProfileFormValues) => {
+  const onSubmit = async (values: ProfileFormValues) => {
     if (!user) return;
     setIsSubmitting(true);
     try {
+      // Convert to metric for backend
+      const heightCm = (values.heightFt * 30.48) + (values.heightIn * 2.54);
+      const weightKg = values.weightLb * 0.453592;
+
       await apiRequest("POST", "/api/profile", {
         userId: user.id,
-        ...data,
+        age: values.age,
+        biologicalSex: values.biologicalSex,
+        heightCm,
+        weightKg,
+        activityLevel: values.activityLevel,
+        primaryGoal: values.primaryGoal,
       });
       await refreshProfile();
       toast({ title: "Profile complete!", description: "Your personalized plan is being generated." });
@@ -239,43 +250,66 @@ export default function OnboardingPage() {
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-6">
+                    <div className="grid grid-cols-2 gap-4">
+                      <FormField
+                        control={form.control}
+                        name="heightFt"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="flex items-center gap-2">
+                              <Ruler className="w-4 h-4" />
+                              Height (ft)
+                            </FormLabel>
+                            <FormControl>
+                              <Input
+                                type="number"
+                                placeholder="ft"
+                                data-testid="input-height-ft"
+                                {...field}
+                                onChange={(e) => field.onChange(parseInt(e.target.value) || undefined)}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="heightIn"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Inches</FormLabel>
+                            <FormControl>
+                              <Input
+                                type="number"
+                                placeholder="in"
+                                min="0"
+                                max="11"
+                                data-testid="input-height-in"
+                                {...field}
+                                onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
                     <FormField
                       control={form.control}
-                      name="heightCm"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="flex items-center gap-2">
-                            <Ruler className="w-4 h-4" />
-                            Height (cm)
-                          </FormLabel>
-                          <FormControl>
-                            <Input
-                              type="number"
-                              placeholder="e.g., 175"
-                              data-testid="input-height"
-                              {...field}
-                              onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="weightKg"
+                      name="weightLb"
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel className="flex items-center gap-2">
                             <Scale className="w-4 h-4" />
-                            Weight (kg)
+                            Weight (lb)
                           </FormLabel>
                           <FormControl>
                             <Input
                               type="number"
                               step="0.1"
-                              placeholder="e.g., 70"
-                              data-testid="input-weight"
+                              placeholder="e.g., 160"
+                              data-testid="input-weight-lb"
                               {...field}
                               onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
                             />
