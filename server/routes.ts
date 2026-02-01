@@ -203,7 +203,7 @@ export async function registerRoutes(
       }
 
       const dailyCalorieTarget = Math.round(tdee);
-      const proteinTarget = Math.round(weightKg * 2); // 2g per kg for active individuals
+      const proteinTarget = Math.round(weightKg * 2.2); // 1g per lb (approx 2.2g per kg) for active individuals
       const fatTarget = Math.round((dailyCalorieTarget * 0.25) / 9);
       const carbsTarget = Math.round((dailyCalorieTarget - proteinTarget * 4 - fatTarget * 9) / 4);
 

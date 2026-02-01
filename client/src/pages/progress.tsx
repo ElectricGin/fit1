@@ -77,7 +77,7 @@ function WeightChart({ data }: { data: WeightLog[] }) {
     .reverse()
     .map((log) => ({
       date: new Date(log.loggedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
-      weight: log.weightKg,
+      weight: log.weightLb,
     }));
 
   if (chartData.length === 0) {
@@ -292,8 +292,8 @@ export default function ProgressPage() {
     queryKey: ["/api/body-scans"],
   });
 
-  const latestWeight = weightLogs[0]?.weightKg;
-  const startWeight = profile?.weightKg || weightLogs[weightLogs.length - 1]?.weightKg;
+  const latestWeight = weightLogs[0]?.weightLb;
+  const startWeight = profile?.weightLb || weightLogs[weightLogs.length - 1]?.weightLb;
   const weightChange = latestWeight && startWeight ? (latestWeight - startWeight).toFixed(1) : null;
 
   const latestPosture = bodyScans[0]?.postureScore;
@@ -329,8 +329,8 @@ export default function ProgressPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <StatCard
           title="Current Weight"
-          value={latestWeight ? `${latestWeight} kg` : "—"}
-          change={weightChange ? `${parseFloat(weightChange) > 0 ? "+" : ""}${weightChange} kg` : undefined}
+          value={latestWeight ? `${latestWeight} lb` : "—"}
+          change={weightChange ? `${parseFloat(weightChange) > 0 ? "+" : ""}${weightChange} lb` : undefined}
           changeType={
             weightChange
               ? parseFloat(weightChange) < 0 && profile?.primaryGoal === "lose_weight"
