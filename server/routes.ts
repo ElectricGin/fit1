@@ -363,11 +363,13 @@ export async function registerRoutes(
     try {
       const nodes = await storage.getSkillTreeNodes();
       const progress = await storage.getUserSkillProgress(req.session.userId!);
+      const allExercises = await storage.getExercises();
       
-      // Merge nodes with progress
+      // Merge nodes with progress and exercise details
       const nodesWithProgress = nodes.map(node => ({
         ...node,
         progress: progress.find(p => p.nodeId === node.id),
+        exercise: node.exerciseId ? allExercises.find(e => e.id === node.exerciseId) : undefined,
       }));
 
       res.json(nodesWithProgress);

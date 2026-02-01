@@ -69,6 +69,10 @@ export const skillTreeNodes = pgTable("skill_tree_nodes", {
   parentNodeId: integer("parent_node_id"),
   xpRequired: integer("xp_required").default(0),
   description: text("description"),
+  positionX: real("position_x").default(0),
+  positionY: real("position_y").default(0),
+  isFundamental: boolean("is_fundamental").default(false),
+  isTargetSkill: boolean("is_target_skill").default(false),
 });
 
 // User skill tree progress
