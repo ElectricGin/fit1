@@ -39,8 +39,8 @@ const categoryConfig = {
 
 const NODE_RADIUS = 32;
 const CANVAS_PADDING = 60;
-const NODE_SPACING_X = 120;
-const NODE_SPACING_Y = 100;
+const NODE_SPACING_X = 160;
+const NODE_SPACING_Y = 120;
 
 function calculateNodePositions(nodes: SkillNodeWithProgress[]) {
   const nodesByLevel: Record<number, SkillNodeWithProgress[]> = {};
@@ -271,7 +271,7 @@ function SkillTreeCanvas({
                   className="text-xs fill-foreground font-medium"
                   style={{ fontSize: '11px' }}
                 >
-                  {node.name.length > 12 ? node.name.substring(0, 12) + '...' : node.name}
+                  {node.name}
                 </text>
               </g>
             );
