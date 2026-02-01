@@ -35,8 +35,9 @@ import type { Profile } from "@shared/schema";
 const profileSchema = z.object({
   age: z.number().min(13).max(120),
   biologicalSex: z.enum(["male", "female"]),
-  heightCm: z.number().min(100).max(250),
-  weightKg: z.number().min(30).max(300),
+  heightFt: z.number().min(3).max(8),
+  heightIn: z.number().min(0).max(11),
+  weightLb: z.number().min(50).max(700),
   activityLevel: z.enum(["sedentary", "light", "moderate", "active", "very_active"]),
   primaryGoal: z.enum(["lose_weight", "build_muscle", "improve_fitness", "maintain", "flexibility"]),
   checkInFrequency: z.enum(["daily", "weekly", "custom"]),
@@ -54,8 +55,9 @@ function ProfileSettings() {
     defaultValues: {
       age: profile?.age,
       biologicalSex: profile?.biologicalSex as "male" | "female",
-      heightCm: profile?.heightCm,
-      weightKg: profile?.weightKg,
+      heightFt: profile?.heightFt || 0,
+      heightIn: profile?.heightIn || 0,
+      weightLb: profile?.weightLb || 0,
       activityLevel: profile?.activityLevel as any,
       primaryGoal: profile?.primaryGoal as any,
       checkInFrequency: (profile?.checkInFrequency as any) || "weekly",
@@ -144,30 +146,50 @@ function ProfileSettings() {
                   </FormItem>
                 )}
               />
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="heightFt"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Height (ft)</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          {...field}
+                          onChange={(e) => field.onChange(parseInt(e.target.value))}
+                          data-testid="input-settings-height-ft"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="heightIn"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Inches</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          {...field}
+                          onChange={(e) => field.onChange(parseInt(e.target.value))}
+                          data-testid="input-settings-height-in"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
               <FormField
                 control={form.control}
-                name="heightCm"
+                name="weightLb"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Height (cm)</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        {...field}
-                        onChange={(e) => field.onChange(parseFloat(e.target.value))}
-                        data-testid="input-settings-height"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="weightKg"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Weight (kg)</FormLabel>
+                    <FormLabel>Weight (lb)</FormLabel>
                     <FormControl>
                       <Input
                         type="number"

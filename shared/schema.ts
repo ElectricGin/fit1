@@ -17,8 +17,9 @@ export const profiles = pgTable("profiles", {
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }).unique(),
   age: integer("age").notNull(),
   biologicalSex: text("biological_sex").notNull(), // 'male' | 'female'
-  heightCm: real("height_cm").notNull(),
-  weightKg: real("weight_kg").notNull(),
+  heightFt: integer("height_ft").notNull().default(0),
+  heightIn: integer("height_in").notNull().default(0),
+  weightLb: real("weight_lb").notNull().default(0),
   activityLevel: text("activity_level").notNull(), // 'sedentary' | 'light' | 'moderate' | 'active' | 'very_active'
   primaryGoal: text("primary_goal").notNull(), // 'lose_weight' | 'build_muscle' | 'improve_fitness' | 'maintain' | 'flexibility'
   checkInFrequency: text("check_in_frequency").default("weekly"), // 'daily' | 'weekly' | 'custom'
@@ -131,7 +132,7 @@ export const messages = pgTable("messages", {
 export const weightLogs = pgTable("weight_logs", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-  weightKg: real("weight_kg").notNull(),
+  weightLb: real("weight_lb").notNull(),
   loggedAt: timestamp("logged_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
 });
 

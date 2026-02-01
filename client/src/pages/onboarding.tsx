@@ -104,16 +104,14 @@ export default function OnboardingPage() {
     if (!user) return;
     setIsSubmitting(true);
     try {
-      // Convert to metric for backend
-      const heightCm = (values.heightFt * 30.48) + (values.heightIn * 2.54);
-      const weightKg = values.weightLb * 0.453592;
-
+      // Data is already in American units from the form
       await apiRequest("POST", "/api/profile", {
         userId: user.id,
         age: values.age,
         biologicalSex: values.biologicalSex,
-        heightCm,
-        weightKg,
+        heightFt: values.heightFt,
+        heightIn: values.heightIn,
+        weightLb: values.weightLb,
         activityLevel: values.activityLevel,
         primaryGoal: values.primaryGoal,
       });

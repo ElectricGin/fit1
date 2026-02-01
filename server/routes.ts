@@ -174,7 +174,11 @@ export async function registerRoutes(
       }
 
       // Calculate calorie and macro targets based on profile
-      const { age, biologicalSex, heightCm, weightKg, activityLevel, primaryGoal } = parsed.data;
+      const { age, biologicalSex, heightFt, heightIn, weightLb, activityLevel, primaryGoal } = parsed.data;
+
+      // Convert to metric for calculation
+      const heightCm = (heightFt * 30.48) + (heightIn * 2.54);
+      const weightKg = weightLb * 0.453592;
       
       // Mifflin-St Jeor Equation for BMR
       let bmr = 10 * weightKg + 6.25 * heightCm - 5 * age;
