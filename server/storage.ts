@@ -102,6 +102,9 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateProfile(userId: string, profileData: Partial<InsertProfile>): Promise<Profile | undefined> {
+    const existing = await this.getProfile(userId);
+    if (!existing) return undefined;
+    
     const [updated] = await db
       .update(profiles)
       .set({ ...profileData, updatedAt: new Date() })

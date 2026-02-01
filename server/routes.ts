@@ -174,7 +174,7 @@ export async function registerRoutes(
       }
 
       // Calculate calorie and macro targets based on profile
-      const { age, biologicalSex, heightFt, heightIn, weightLb, activityLevel, primaryGoal } = parsed.data;
+      const { age, biologicalSex, heightFt = 0, heightIn = 0, weightLb = 0, activityLevel, primaryGoal } = parsed.data;
 
       // Convert to metric for calculation
       const heightCm = (heightFt * 30.48) + (heightIn * 2.54);
