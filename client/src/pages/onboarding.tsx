@@ -258,15 +258,15 @@ export default function OnboardingPage() {
                               <Ruler className="w-4 h-4" />
                               Height (ft)
                             </FormLabel>
-                            <FormControl>
-                              <Input
-                                type="number"
-                                placeholder="ft"
-                                data-testid="input-height-ft"
-                                {...field}
-                                onChange={(e) => field.onChange(parseInt(e.target.value) || undefined)}
-                              />
-                            </FormControl>
+                          <FormControl>
+                            <Input
+                              type="number"
+                              placeholder="ft"
+                              data-testid="input-height-ft"
+                              value={field.value || ""}
+                              onChange={(e) => field.onChange(parseInt(e.target.value) || undefined)}
+                            />
+                          </FormControl>
                             <FormMessage />
                           </FormItem>
                         )}
@@ -277,17 +277,17 @@ export default function OnboardingPage() {
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel>Inches</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="number"
-                                placeholder="in"
-                                min="0"
-                                max="11"
-                                data-testid="input-height-in"
-                                {...field}
-                                onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
-                              />
-                            </FormControl>
+                          <FormControl>
+                            <Input
+                              type="number"
+                              placeholder="in"
+                              min="0"
+                              max="11"
+                              data-testid="input-height-in"
+                              value={field.value || 0}
+                              onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                            />
+                          </FormControl>
                             <FormMessage />
                           </FormItem>
                         )}
@@ -308,7 +308,7 @@ export default function OnboardingPage() {
                               step="0.1"
                               placeholder="e.g., 160"
                               data-testid="input-weight-lb"
-                              {...field}
+                              value={field.value || ""}
                               onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
                             />
                           </FormControl>
