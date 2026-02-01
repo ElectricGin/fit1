@@ -58,10 +58,15 @@ function calculateNodePositions(nodes: SkillNodeWithProgress[]) {
     nodesAtLevel.forEach((node, nodeIndex) => {
       let x: number, y: number;
       
-      if (node.positionX != null && node.positionY != null) {
-        x = node.positionX + CANVAS_PADDING;
-        y = node.positionY + CANVAS_PADDING;
+      // Only use explicit positions if at least one coordinate is non-zero
+      const hasExplicitPosition = (node.positionX !== null && node.positionX !== undefined && node.positionX > 0) ||
+                                  (node.positionY !== null && node.positionY !== undefined && node.positionY > 0);
+      
+      if (hasExplicitPosition) {
+        x = (node.positionX || 0) + CANVAS_PADDING;
+        y = (node.positionY || 0) + CANVAS_PADDING;
       } else {
+        // Calculate positions dynamically based on level and index
         const totalWidth = (nodesAtLevel.length - 1) * NODE_SPACING_X;
         const startX = CANVAS_PADDING + 200;
         x = startX + nodeIndex * NODE_SPACING_X - totalWidth / 2;
