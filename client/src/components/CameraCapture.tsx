@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from "react";
-import { Camera, X, RefreshCw } from "lucide-react";
+import { Camera, X, RefreshCw, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -7,6 +7,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
 } from "@/components/ui/dialog";
 
 interface CameraCaptureProps {
@@ -28,6 +29,7 @@ export function CameraCapture({
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const startCamera = useCallback(async () => {
     try {
@@ -54,8 +56,10 @@ export function CameraCapture({
         } else if (err.name === "NotFoundError") {
           setError("No camera found. Please connect a camera and try again.");
         } else {
-          setError("Failed to access camera. Please try again.");
+          setError("Failed to access camera. Please try again or upload a photo instead.");
         }
+      } else {
+        setError("Camera not available. Please upload a photo instead.");
       }
     }
   }, []);
@@ -126,6 +130,24 @@ export function CameraCapture({
     onRemove();
   };
 
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const dataUrl = event.target?.result as string;
+      onCapture(dataUrl, file);
+      setIsModalOpen(false);
+      setError(null);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const triggerFileUpload = () => {
+    fileInputRef.current?.click();
+  };
+
   return (
     <div className="space-y-2">
       <Label>{label}</Label>
@@ -170,7 +192,19 @@ export function CameraCapture({
         ) : (
           <div className="text-center p-6">
             <Camera className="w-10 h-10 text-muted-foreground mx-auto mb-2" />
-            <p className="text-sm text-muted-foreground">Click to open camera</p>
+            <p className="text-sm text-muted-foreground mb-3">Click to open camera</p>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={(e) => {
+                e.stopPropagation();
+                triggerFileUpload();
+              }}
+              data-testid={`button-direct-upload-${label.toLowerCase().replace(/\s/g, "-")}`}
+            >
+              <Upload className="w-3 h-3 mr-1" />
+              Upload
+            </Button>
           </div>
         )}
       </div>
@@ -181,6 +215,9 @@ export function CameraCapture({
         <DialogContent className="sm:max-w-md md:max-w-lg lg:max-w-xl p-0 overflow-hidden">
           <DialogHeader className="p-4 pb-0">
             <DialogTitle>Take {label} Photo</DialogTitle>
+            <DialogDescription className="sr-only">
+              Use your camera to take a photo or upload an existing image
+            </DialogDescription>
           </DialogHeader>
           <div className="relative aspect-[3/4] bg-black">
             {isStreaming ? (
@@ -196,13 +233,23 @@ export function CameraCapture({
                 <div className="text-center p-6">
                   <Camera className="w-16 h-16 text-destructive mx-auto mb-4" />
                   <p className="text-destructive mb-4">{error}</p>
-                  <Button
-                    variant="outline"
-                    onClick={startCamera}
-                    data-testid={`button-retry-${label.toLowerCase().replace(/\s/g, "-")}`}
-                  >
-                    Try Again
-                  </Button>
+                  <div className="flex gap-2 justify-center flex-wrap">
+                    <Button
+                      variant="outline"
+                      onClick={startCamera}
+                      data-testid={`button-retry-${label.toLowerCase().replace(/\s/g, "-")}`}
+                    >
+                      Try Again
+                    </Button>
+                    <Button
+                      variant="default"
+                      onClick={triggerFileUpload}
+                      data-testid={`button-upload-${label.toLowerCase().replace(/\s/g, "-")}`}
+                    >
+                      <Upload className="w-4 h-4 mr-2" />
+                      Upload Photo
+                    </Button>
+                  </div>
                 </div>
               </div>
             ) : (
@@ -239,6 +286,14 @@ export function CameraCapture({
       </Dialog>
       
       <canvas ref={canvasRef} className="hidden" />
+      <input
+        type="file"
+        ref={fileInputRef}
+        accept="image/*"
+        onChange={handleFileUpload}
+        className="hidden"
+        data-testid={`input-file-${label.toLowerCase().replace(/\s/g, "-")}`}
+      />
     </div>
   );
 }
