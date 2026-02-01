@@ -1,7 +1,13 @@
 import { useState, useRef, useCallback, useEffect } from "react";
-import { Camera, X, RefreshCw, Check } from "lucide-react";
+import { Camera, X, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 interface CameraCaptureProps {
   label: string;
@@ -16,6 +22,7 @@ export function CameraCapture({
   onCapture,
   onRemove,
 }: CameraCaptureProps) {
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -89,6 +96,7 @@ export function CameraCapture({
 
         onCapture(dataUrl, file);
         stopCamera();
+        setIsModalOpen(false);
       },
       "image/jpeg",
       0.9
@@ -101,18 +109,21 @@ export function CameraCapture({
     };
   }, [stopCamera]);
 
-  const handleClick = () => {
-    if (!photo && !isStreaming) {
+  const handleOpenModal = () => {
+    setIsModalOpen(true);
+    setTimeout(() => {
       startCamera();
-    }
+    }, 100);
+  };
+
+  const handleCloseModal = () => {
+    stopCamera();
+    setIsModalOpen(false);
+    setError(null);
   };
 
   const handleRemove = () => {
     onRemove();
-  };
-
-  const handleCancel = () => {
-    stopCamera();
   };
 
   return (
@@ -120,7 +131,7 @@ export function CameraCapture({
       <Label>{label}</Label>
       <div
         className="aspect-[3/4] rounded-md border-2 border-dashed flex items-center justify-center overflow-hidden cursor-pointer hover-elevate relative bg-muted"
-        onClick={!isStreaming && !photo ? handleClick : undefined}
+        onClick={!photo ? handleOpenModal : undefined}
         data-testid={`camera-${label.toLowerCase().replace(/\s/g, "-")}`}
       >
         {photo ? (
@@ -148,64 +159,13 @@ export function CameraCapture({
                 onClick={(e) => {
                   e.stopPropagation();
                   handleRemove();
-                  setTimeout(startCamera, 100);
+                  handleOpenModal();
                 }}
                 data-testid={`button-retake-${label.toLowerCase().replace(/\s/g, "-")}`}
               >
                 <RefreshCw className="w-4 h-4" />
               </Button>
             </div>
-          </div>
-        ) : isStreaming ? (
-          <div className="relative w-full h-full">
-            <video
-              ref={videoRef}
-              autoPlay
-              playsInline
-              muted
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-3">
-              <Button
-                variant="secondary"
-                size="icon"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleCancel();
-                }}
-                data-testid={`button-cancel-${label.toLowerCase().replace(/\s/g, "-")}`}
-              >
-                <X className="w-4 h-4" />
-              </Button>
-              <Button
-                size="icon"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  capturePhoto();
-                }}
-                className="w-14 h-14 rounded-full"
-                data-testid={`button-capture-${label.toLowerCase().replace(/\s/g, "-")}`}
-              >
-                <Camera className="w-6 h-6" />
-              </Button>
-            </div>
-          </div>
-        ) : error ? (
-          <div className="text-center p-6">
-            <Camera className="w-10 h-10 text-destructive mx-auto mb-2" />
-            <p className="text-sm text-destructive">{error}</p>
-            <Button
-              variant="outline"
-              size="sm"
-              className="mt-2"
-              onClick={(e) => {
-                e.stopPropagation();
-                startCamera();
-              }}
-              data-testid={`button-retry-${label.toLowerCase().replace(/\s/g, "-")}`}
-            >
-              Try Again
-            </Button>
           </div>
         ) : (
           <div className="text-center p-6">
@@ -214,6 +174,70 @@ export function CameraCapture({
           </div>
         )}
       </div>
+
+      <Dialog open={isModalOpen} onOpenChange={(open) => {
+        if (!open) handleCloseModal();
+      }}>
+        <DialogContent className="sm:max-w-md md:max-w-lg lg:max-w-xl p-0 overflow-hidden">
+          <DialogHeader className="p-4 pb-0">
+            <DialogTitle>Take {label} Photo</DialogTitle>
+          </DialogHeader>
+          <div className="relative aspect-[3/4] bg-black">
+            {isStreaming ? (
+              <video
+                ref={videoRef}
+                autoPlay
+                playsInline
+                muted
+                className="w-full h-full object-cover"
+              />
+            ) : error ? (
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="text-center p-6">
+                  <Camera className="w-16 h-16 text-destructive mx-auto mb-4" />
+                  <p className="text-destructive mb-4">{error}</p>
+                  <Button
+                    variant="outline"
+                    onClick={startCamera}
+                    data-testid={`button-retry-${label.toLowerCase().replace(/\s/g, "-")}`}
+                  >
+                    Try Again
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="text-center">
+                  <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4" />
+                  <p className="text-white">Starting camera...</p>
+                </div>
+              </div>
+            )}
+            
+            {isStreaming && (
+              <div className="absolute bottom-6 left-0 right-0 flex justify-center gap-4">
+                <Button
+                  variant="secondary"
+                  size="icon"
+                  onClick={handleCloseModal}
+                  data-testid={`button-cancel-${label.toLowerCase().replace(/\s/g, "-")}`}
+                >
+                  <X className="w-5 h-5" />
+                </Button>
+                <Button
+                  size="icon"
+                  onClick={capturePhoto}
+                  className="w-16 h-16 rounded-full bg-white hover:bg-gray-100 text-black"
+                  data-testid={`button-capture-${label.toLowerCase().replace(/\s/g, "-")}`}
+                >
+                  <Camera className="w-8 h-8" />
+                </Button>
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+      
       <canvas ref={canvasRef} className="hidden" />
     </div>
   );
