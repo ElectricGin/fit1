@@ -6,7 +6,24 @@ fit1 is an inclusive, AI-powered fitness companion application that uses compute
 
 The application targets users of any age (teenager to elderly) with any fitness level or goal, offering adaptive programming with safety guardrails including age-based modifications and low-impact alternatives.
 
-## Recent Changes (January 2026)
+## Recent Changes (February 2026)
+
+- **Visual Skill Tree Redesign**: Transformed skill tree from grid layout to visual tree structure
+  - SVG-based tree visualization with connecting lines between parent/child nodes
+  - Circular skill nodes with category icons and status indicators (locked/unlocked/completed)
+  - Color-coded borders: Fuchsia for fundamental skills, Lime for target skills, Primary for completed
+  - XP progress ring around nodes showing completion percentage
+  - Dynamic position calculation for nodes without explicit coordinates
+- **Progression Path Component**: Shows skill evolution from base skills through current to target skills
+  - Visual breadcrumb trail of skill prerequisites and dependencies
+  - Click any node in the path to view its details
+- **Enhanced Skill Details Sheet**: Slide-out panel with comprehensive exercise information
+  - Step-by-step exercise instructions and form tips
+  - Target muscle groups display
+  - Difficulty level indicator
+  - Integrated "Add to Calendar" scheduling
+
+### Previous Changes (January 2026)
 
 - **Add to Calendar Feature**: Users can now schedule exercises from the Skill Tree directly to their calendar
   - Click on any unlocked skill, then "Add to Calendar" to schedule it for a specific date
