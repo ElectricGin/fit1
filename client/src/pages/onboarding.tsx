@@ -16,11 +16,11 @@ import { useAuth } from "@/lib/auth-context";
 import { apiRequest } from "@/lib/queryClient";
 
 const profileSchema = z.object({
-  age: z.number().min(13, "Must be at least 13 years old").max(120, "Please enter a valid age"),
+  age: z.coerce.number().min(13, "Must be at least 13 years old").max(120, "Please enter a valid age"),
   biologicalSex: z.enum(["male", "female"]),
-  heightFt: z.number().min(3, "Please enter a valid height").max(8, "Please enter a valid height"),
-  heightIn: z.number().min(0).max(11).default(0),
-  weightLb: z.number().min(50, "Please enter a valid weight").max(700, "Please enter a valid weight"),
+  heightFt: z.coerce.number().min(3, "Please enter a valid height").max(8, "Please enter a valid height"),
+  heightIn: z.coerce.number().min(0).max(11).default(0),
+  weightLb: z.coerce.number().min(50, "Please enter a valid weight").max(700, "Please enter a valid weight"),
   activityLevel: z.enum(["sedentary", "light", "moderate", "active", "very_active"]),
   primaryGoal: z.enum(["lose_weight", "build_muscle", "improve_fitness", "maintain", "flexibility"]),
 });
@@ -60,11 +60,11 @@ export default function OnboardingPage() {
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
-      age: undefined,
+      age: "" as unknown as number,
       biologicalSex: undefined,
-      heightFt: undefined,
+      heightFt: "" as unknown as number,
       heightIn: 0,
-      weightLb: undefined,
+      weightLb: "" as unknown as number,
       activityLevel: undefined,
       primaryGoal: undefined,
     },
@@ -76,9 +76,9 @@ export default function OnboardingPage() {
     const values = form.getValues();
     switch (currentStep) {
       case 1:
-        return values.age && values.biologicalSex;
+        return values.age !== "" && values.age !== undefined && values.biologicalSex;
       case 2:
-        return values.heightFt && values.weightLb;
+        return values.heightFt !== "" && values.heightFt !== undefined && values.weightLb !== "" && values.weightLb !== undefined;
       case 3:
         return values.activityLevel;
       case 4:
@@ -105,9 +105,10 @@ export default function OnboardingPage() {
     const values = form.getValues();
     const result = profileSchema.safeParse(values);
     if (!result.success) {
+      const firstError = result.error.errors[0];
       toast({
-        title: "Missing information",
-        description: "Please go back and fill in all required fields.",
+        title: "Error",
+        description: firstError?.message || "Please check your inputs and try again.",
         variant: "destructive",
       });
       return;
@@ -214,7 +215,7 @@ export default function OnboardingPage() {
                               onBlur={field.onBlur}
                               name={field.name}
                               ref={field.ref}
-                              onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : undefined)}
+                              onChange={(e) => field.onChange(e.target.value === "" ? "" : parseInt(e.target.value))}
                             />
                           </FormControl>
                           <FormMessage />
@@ -275,8 +276,8 @@ export default function OnboardingPage() {
                               type="number"
                               placeholder="ft"
                               data-testid="input-height-ft"
-                              value={field.value || ""}
-                              onChange={(e) => field.onChange(parseInt(e.target.value) || undefined)}
+                              value={field.value ?? ""}
+                              onChange={(e) => field.onChange(e.target.value === "" ? "" : parseInt(e.target.value))}
                             />
                           </FormControl>
                             <FormMessage />
@@ -296,8 +297,8 @@ export default function OnboardingPage() {
                               min="0"
                               max="11"
                               data-testid="input-height-in"
-                              value={field.value || 0}
-                              onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                              value={field.value ?? 0}
+                              onChange={(e) => field.onChange(e.target.value === "" ? 0 : parseInt(e.target.value))}
                             />
                           </FormControl>
                             <FormMessage />
@@ -320,8 +321,8 @@ export default function OnboardingPage() {
                               step="0.1"
                               placeholder="e.g., 160"
                               data-testid="input-weight-lb"
-                              value={field.value || ""}
-                              onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
+                              value={field.value ?? ""}
+                              onChange={(e) => field.onChange(e.target.value === "" ? "" : parseFloat(e.target.value))}
                             />
                           </FormControl>
                           <FormMessage />
