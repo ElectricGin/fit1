@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/sidebar";
 import { 
   Activity, Home, MessageSquare, Camera, Calendar, 
-  Apple, TrendingUp, Settings, Dumbbell, LogOut
+  Apple, Settings, Dumbbell, LogOut
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -36,7 +36,6 @@ import BodyScanPage from "@/pages/body-scan";
 import SkillTreePage from "@/pages/skill-tree";
 import CalendarPage from "@/pages/calendar";
 import NutritionPage from "@/pages/nutrition";
-import ProgressPage from "@/pages/progress";
 import SettingsPage from "@/pages/settings";
 
 const menuItems = [
@@ -46,7 +45,6 @@ const menuItems = [
   { title: "Skill Tree", url: "/skill-tree", icon: Dumbbell },
   { title: "Calendar", url: "/calendar", icon: Calendar },
   { title: "Nutrition", url: "/nutrition", icon: Apple },
-  { title: "Progress", url: "/progress", icon: TrendingUp },
   { title: "Settings", url: "/settings", icon: Settings },
 ];
 
@@ -125,7 +123,6 @@ function AuthenticatedRouter() {
       <Route path="/skill-tree" component={SkillTreePage} />
       <Route path="/calendar" component={CalendarPage} />
       <Route path="/nutrition" component={NutritionPage} />
-      <Route path="/progress" component={ProgressPage} />
       <Route path="/settings" component={SettingsPage} />
       <Route component={NotFound} />
     </Switch>
