@@ -220,15 +220,14 @@ export function CameraCapture({
             </DialogDescription>
           </DialogHeader>
           <div className="relative aspect-[3/4] bg-black">
-            {isStreaming ? (
-              <video
-                ref={videoRef}
-                autoPlay
-                playsInline
-                muted
-                className="w-full h-full object-cover"
-              />
-            ) : error ? (
+            <video
+              ref={videoRef}
+              autoPlay
+              playsInline
+              muted
+              className={`w-full h-full object-cover ${isStreaming ? "" : "invisible absolute"}`}
+            />
+            {error ? (
               <div className="absolute inset-0 flex items-center justify-center">
                 <div className="text-center p-6">
                   <Camera className="w-16 h-16 text-destructive mx-auto mb-4" />
@@ -252,14 +251,14 @@ export function CameraCapture({
                   </div>
                 </div>
               </div>
-            ) : (
+            ) : !isStreaming ? (
               <div className="absolute inset-0 flex items-center justify-center">
                 <div className="text-center">
                   <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4" />
                   <p className="text-white">Starting camera...</p>
                 </div>
               </div>
-            )}
+            ) : null}
             
             {isStreaming && (
               <div className="absolute bottom-6 left-0 right-0 flex justify-center gap-4">
