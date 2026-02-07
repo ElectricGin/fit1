@@ -2,46 +2,117 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { 
   Activity, Calendar, MessageSquare, Camera, Flame, Target, 
-  Dumbbell, Apple, TrendingUp, ChevronRight, Clock, Zap
+  Dumbbell, Apple, TrendingUp, ArrowRight, Clock, Zap,
+  ChevronRight, BarChart3
 } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/lib/auth-context";
 import type { WorkoutSchedule, NutritionLog, Profile } from "@shared/schema";
 
-function StatCard({ 
+function getGreeting() {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 18) return "Good afternoon";
+  return "Good evening";
+}
+
+function GreetingBanner({ 
+  profile, 
+  stats 
+}: { 
+  profile: Profile | null; 
+  stats: { workoutsCompleted: number; streakDays: number; totalCaloriesBurned: number } | undefined;
+}) {
+  return (
+    <div className="relative overflow-hidden rounded-md gradient-primary p-6">
+      <div className="relative z-10">
+        <p className="text-white/70 text-sm font-medium">{getGreeting()}</p>
+        <h1 className="text-white text-2xl font-bold mt-1" data-testid="text-dashboard-title">
+          Ready to train?
+        </h1>
+        <div className="flex items-center gap-4 mt-4">
+          <div className="flex items-center gap-2 text-white/90">
+            <Flame className="w-4 h-4" />
+            <span className="text-sm font-medium" data-testid="text-streak">{stats?.streakDays || 0} day streak</span>
+          </div>
+          <div className="flex items-center gap-2 text-white/90">
+            <Zap className="w-4 h-4" />
+            <span className="text-sm font-medium" data-testid="text-calories-burned">{stats?.totalCaloriesBurned || 0} cal burned</span>
+          </div>
+        </div>
+      </div>
+      <div className="absolute -right-8 -bottom-8 w-40 h-40 rounded-full bg-white/5" />
+      <div className="absolute -right-4 -top-4 w-24 h-24 rounded-full bg-white/5" />
+    </div>
+  );
+}
+
+function MetricItem({ 
   icon: Icon, 
   label, 
   value, 
-  subtext, 
-  color = "primary" 
+  iconClassName 
 }: { 
   icon: React.ElementType; 
   label: string; 
   value: string | number; 
-  subtext?: string;
-  color?: "primary" | "blue" | "orange" | "purple";
+  iconClassName?: string;
 }) {
-  const colorClasses = {
-    primary: "bg-primary/10 text-primary",
-    blue: "bg-blue-500/10 text-blue-500",
-    orange: "bg-orange-500/10 text-orange-500",
-    purple: "bg-purple-500/10 text-purple-500",
-  };
+  return (
+    <div className="flex items-center gap-3">
+      <div className={`w-9 h-9 rounded-md flex items-center justify-center ${iconClassName || "bg-primary/10 text-primary"}`}>
+        <Icon className="w-4 h-4" />
+      </div>
+      <div>
+        <p className="text-lg font-bold leading-none" data-testid={`text-metric-${label.toLowerCase().replace(/\s/g, "-")}`}>{value}</p>
+        <p className="text-xs text-muted-foreground mt-0.5">{label}</p>
+      </div>
+    </div>
+  );
+}
 
+function WeeklyStatsCard({ 
+  stats 
+}: { 
+  stats: { workoutsCompleted: number; streakDays: number; totalCaloriesBurned: number } | undefined;
+}) {
   return (
     <Card>
-      <CardContent className="p-4 flex items-center gap-4">
-        <div className={`w-12 h-12 rounded-md flex items-center justify-center ${colorClasses[color]}`}>
-          <Icon className="w-6 h-6" />
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="text-sm font-medium text-muted-foreground">This Week</CardTitle>
+          <BarChart3 className="w-4 h-4 text-muted-foreground" />
         </div>
-        <div>
-          <p className="text-2xl font-bold">{value}</p>
-          <p className="text-sm text-muted-foreground">{label}</p>
-          {subtext && <p className="text-xs text-muted-foreground">{subtext}</p>}
-        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <MetricItem
+          icon={Dumbbell}
+          label="Workouts"
+          value={stats?.workoutsCompleted || 0}
+          iconClassName="bg-primary/10 text-primary"
+        />
+        <MetricItem
+          icon={Flame}
+          label="Calories burned"
+          value={stats?.totalCaloriesBurned || 0}
+          iconClassName="bg-orange-500/10 text-orange-500 dark:bg-orange-400/10 dark:text-orange-400"
+        />
+        <MetricItem
+          icon={Activity}
+          label="Active minutes"
+          value={stats?.workoutsCompleted ? stats.workoutsCompleted * 30 : 0}
+          iconClassName="bg-cyan-500/10 text-cyan-500 dark:bg-cyan-400/10 dark:text-cyan-400"
+        />
+        <MetricItem
+          icon={Target}
+          label="Goal progress"
+          value="75%"
+          iconClassName="bg-violet-500/10 text-violet-500 dark:bg-violet-400/10 dark:text-violet-400"
+        />
       </CardContent>
     </Card>
   );
@@ -50,21 +121,21 @@ function StatCard({
 function TodayWorkoutCard({ workout }: { workout: WorkoutSchedule | null }) {
   if (!workout) {
     return (
-      <Card className="col-span-2">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-lg flex items-center gap-2">
-            <Dumbbell className="w-5 h-5 text-primary" />
-            Today's Workout
-          </CardTitle>
+      <Card>
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between gap-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground">Today's Workout</CardTitle>
+            <Dumbbell className="w-4 h-4 text-muted-foreground" />
+          </div>
         </CardHeader>
         <CardContent>
-          <div className="text-center py-8">
-            <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
-              <Calendar className="w-8 h-8 text-muted-foreground" />
+          <div className="text-center py-6">
+            <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mx-auto mb-3">
+              <Calendar className="w-6 h-6 text-muted-foreground" />
             </div>
-            <p className="text-muted-foreground mb-4">No workout scheduled for today</p>
-            <Button asChild data-testid="button-schedule-workout">
-              <Link href="/calendar">Schedule Workout</Link>
+            <p className="text-sm text-muted-foreground mb-4">No workout scheduled</p>
+            <Button size="sm" asChild data-testid="button-schedule-workout">
+              <Link href="/calendar">Schedule one</Link>
             </Button>
           </div>
         </CardContent>
@@ -73,37 +144,34 @@ function TodayWorkoutCard({ workout }: { workout: WorkoutSchedule | null }) {
   }
 
   return (
-    <Card className="col-span-2">
-      <CardHeader className="pb-2">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-lg flex items-center gap-2">
-            <Dumbbell className="w-5 h-5 text-primary" />
-            Today's Workout
-          </CardTitle>
-          {workout.isCompleted && (
-            <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full">
-              Completed
-            </span>
+    <Card>
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="text-sm font-medium text-muted-foreground">Today's Workout</CardTitle>
+          {workout.isCompleted ? (
+            <Badge variant="secondary" className="text-xs">Done</Badge>
+          ) : (
+            <Dumbbell className="w-4 h-4 text-muted-foreground" />
           )}
         </div>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-3">
         <div>
-          <h3 className="font-semibold text-xl">{workout.title}</h3>
-          <p className="text-muted-foreground text-sm">{workout.description}</p>
+          <h3 className="font-semibold" data-testid="text-workout-title">{workout.title}</h3>
+          <p className="text-sm text-muted-foreground" data-testid="text-workout-description">{workout.description}</p>
         </div>
-        <div className="flex items-center gap-4 text-sm text-muted-foreground">
+        <div className="flex items-center gap-3 text-sm text-muted-foreground">
           <span className="flex items-center gap-1">
-            <Clock className="w-4 h-4" />
+            <Clock className="w-3.5 h-3.5" />
             {workout.duration} min
           </span>
           <span className="flex items-center gap-1">
-            <Zap className="w-4 h-4" />
+            <Zap className="w-3.5 h-3.5" />
             {workout.workoutType}
           </span>
         </div>
         {!workout.isCompleted && (
-          <Button className="w-full" data-testid="button-start-workout">
+          <Button className="w-full" size="sm" data-testid="button-start-workout">
             Start Workout
           </Button>
         )}
@@ -126,20 +194,15 @@ function NutritionCard({
 
   const calorieTarget = profile?.dailyCalorieTarget || 2000;
   const proteinTarget = profile?.proteinTarget || 150;
-  const carbsTarget = profile?.carbsTarget || 200;
-  const fatTarget = profile?.fatTarget || 65;
 
   const calorieProgress = Math.min((totalCalories / calorieTarget) * 100, 100);
 
   return (
     <Card>
-      <CardHeader className="pb-2">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-lg flex items-center gap-2">
-            <Apple className="w-5 h-5 text-orange-500" />
-            Today's Nutrition
-          </CardTitle>
-          <Button variant="ghost" size="sm" asChild data-testid="link-nutrition">
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="text-sm font-medium text-muted-foreground">Nutrition</CardTitle>
+          <Button variant="ghost" size="icon" asChild data-testid="link-nutrition">
             <Link href="/nutrition">
               <ChevronRight className="w-4 h-4" />
             </Link>
@@ -148,27 +211,24 @@ function NutritionCard({
       </CardHeader>
       <CardContent className="space-y-4">
         <div>
-          <div className="flex justify-between mb-2">
-            <span className="text-sm text-muted-foreground">Calories</span>
-            <span className="text-sm font-medium">{totalCalories} / {calorieTarget}</span>
+          <div className="flex justify-between mb-1.5">
+            <span className="text-xs text-muted-foreground">Calories</span>
+            <span className="text-xs font-medium" data-testid="text-calories-total">{totalCalories} / {calorieTarget}</span>
           </div>
-          <Progress value={calorieProgress} className="h-2" />
+          <Progress value={calorieProgress} className="h-1.5" />
         </div>
-        <div className="grid grid-cols-3 gap-4 text-center">
+        <div className="grid grid-cols-3 gap-3 text-center">
           <div>
-            <p className="text-lg font-semibold">{Math.round(totalProtein)}g</p>
+            <p className="text-sm font-semibold" data-testid="text-protein">{Math.round(totalProtein)}g</p>
             <p className="text-xs text-muted-foreground">Protein</p>
-            <p className="text-xs text-muted-foreground">of {proteinTarget}g</p>
           </div>
           <div>
-            <p className="text-lg font-semibold">{Math.round(totalCarbs)}g</p>
+            <p className="text-sm font-semibold">{Math.round(totalCarbs)}g</p>
             <p className="text-xs text-muted-foreground">Carbs</p>
-            <p className="text-xs text-muted-foreground">of {carbsTarget}g</p>
           </div>
           <div>
-            <p className="text-lg font-semibold">{Math.round(totalFat)}g</p>
+            <p className="text-sm font-semibold">{Math.round(totalFat)}g</p>
             <p className="text-xs text-muted-foreground">Fat</p>
-            <p className="text-xs text-muted-foreground">of {fatTarget}g</p>
           </div>
         </div>
       </CardContent>
@@ -176,33 +236,34 @@ function NutritionCard({
   );
 }
 
-function QuickActionsCard() {
+function QuickLinkCard({ 
+  icon: Icon, 
+  title, 
+  description, 
+  href, 
+  testId 
+}: { 
+  icon: React.ElementType; 
+  title: string; 
+  description: string; 
+  href: string; 
+  testId: string;
+}) {
   return (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-lg">Quick Actions</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-2">
-        <Button variant="outline" className="w-full justify-start" asChild data-testid="link-chat">
-          <Link href="/chat">
-            <MessageSquare className="w-4 h-4 mr-2" />
-            Chat with AI Coach
-          </Link>
-        </Button>
-        <Button variant="outline" className="w-full justify-start" asChild data-testid="link-body-scan">
-          <Link href="/body-scan">
-            <Camera className="w-4 h-4 mr-2" />
-            New Body Scan
-          </Link>
-        </Button>
-        <Button variant="outline" className="w-full justify-start" asChild data-testid="link-progress">
-          <Link href="/progress">
-            <TrendingUp className="w-4 h-4 mr-2" />
-            View Progress
-          </Link>
-        </Button>
-      </CardContent>
-    </Card>
+    <Link href={href}>
+      <Card className="hover-elevate cursor-pointer h-full" data-testid={testId}>
+        <CardContent className="p-4 flex items-center gap-3">
+          <div className="w-9 h-9 rounded-md bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+            <Icon className="w-4 h-4" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-sm font-medium">{title}</p>
+            <p className="text-xs text-muted-foreground truncate">{description}</p>
+          </div>
+          <ArrowRight className="w-4 h-4 text-muted-foreground ml-auto flex-shrink-0" />
+        </CardContent>
+      </Card>
+    </Link>
   );
 }
 
@@ -227,14 +288,13 @@ export default function DashboardPage() {
 
   if (workoutLoading || nutritionLoading) {
     return (
-      <div className="p-6 space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {[1, 2, 3, 4].map((i) => (
-            <Skeleton key={i} className="h-24" />
-          ))}
-        </div>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <Skeleton className="h-64 col-span-2" />
+      <div className="p-6 space-y-6 max-w-5xl mx-auto">
+        <Skeleton className="h-32 rounded-md" />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div className="lg:col-span-2 space-y-4">
+            <Skeleton className="h-48" />
+            <Skeleton className="h-48" />
+          </div>
           <Skeleton className="h-64" />
         </div>
       </div>
@@ -242,89 +302,42 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="p-6 space-y-6">
-      {/* Welcome header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold" data-testid="text-dashboard-title">
-            Good {new Date().getHours() < 12 ? "morning" : new Date().getHours() < 18 ? "afternoon" : "evening"}!
-          </h1>
-          <p className="text-muted-foreground">
-            Let's crush your goals today
-          </p>
+    <div className="p-6 space-y-6 max-w-5xl mx-auto">
+      <GreetingBanner profile={profile} stats={stats} />
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="lg:col-span-2 space-y-4">
+          <TodayWorkoutCard workout={todayWorkout || null} />
+          <NutritionCard profile={profile} todayLogs={todayNutrition} />
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <QuickLinkCard
+              icon={MessageSquare}
+              title="AI Coach"
+              description="Chat with your coach"
+              href="/chat"
+              testId="link-chat"
+            />
+            <QuickLinkCard
+              icon={Camera}
+              title="Body Scan"
+              description="Analyze your progress"
+              href="/body-scan"
+              testId="link-body-scan"
+            />
+            <QuickLinkCard
+              icon={TrendingUp}
+              title="Progress"
+              description="View your journey"
+              href="/progress"
+              testId="link-progress"
+            />
+          </div>
         </div>
-        <div className="flex items-center gap-2">
-          <Flame className="w-5 h-5 text-orange-500" />
-          <span className="font-semibold">{stats?.streakDays || 0} day streak</span>
+
+        <div className="space-y-4">
+          <WeeklyStatsCard stats={stats} />
         </div>
-      </div>
-
-      {/* Stats row */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard
-          icon={Dumbbell}
-          label="Workouts This Week"
-          value={stats?.workoutsCompleted || 0}
-          color="primary"
-        />
-        <StatCard
-          icon={Flame}
-          label="Calories Burned"
-          value={stats?.totalCaloriesBurned || 0}
-          subtext="This week"
-          color="orange"
-        />
-        <StatCard
-          icon={Target}
-          label="Goal Progress"
-          value="75%"
-          subtext={profile?.primaryGoal?.replace("_", " ") || "Set goal"}
-          color="purple"
-        />
-        <StatCard
-          icon={Activity}
-          label="Active Minutes"
-          value={stats?.workoutsCompleted ? stats.workoutsCompleted * 30 : 0}
-          subtext="This week"
-          color="blue"
-        />
-      </div>
-
-      {/* Main content grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <TodayWorkoutCard workout={todayWorkout || null} />
-        <NutritionCard profile={profile} todayLogs={todayNutrition} />
-      </div>
-
-      {/* Quick actions */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <QuickActionsCard />
-        
-        {/* Recent activity */}
-        <Card className="col-span-2">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-lg">Recent Activity</CardTitle>
-            <CardDescription>Your fitness journey this week</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="flex items-center gap-4 p-3 rounded-md bg-muted/50">
-                  <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                    <Dumbbell className="w-5 h-5 text-primary" />
-                  </div>
-                  <div className="flex-1">
-                    <p className="font-medium">Upper Body Strength</p>
-                    <p className="text-sm text-muted-foreground">
-                      {i === 1 ? "Today" : i === 2 ? "Yesterday" : "2 days ago"} - 45 min
-                    </p>
-                  </div>
-                  <span className="text-sm text-primary">Completed</span>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
       </div>
     </div>
   );
