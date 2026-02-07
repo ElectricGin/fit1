@@ -100,20 +100,29 @@ export default function OnboardingPage() {
     }
   };
 
-  const onSubmit = async (values: ProfileFormValues) => {
+  const onSubmit = async () => {
     if (!user) return;
+    const values = form.getValues();
+    const result = profileSchema.safeParse(values);
+    if (!result.success) {
+      toast({
+        title: "Missing information",
+        description: "Please go back and fill in all required fields.",
+        variant: "destructive",
+      });
+      return;
+    }
     setIsSubmitting(true);
     try {
-      // Data is already in American units from the form
       await apiRequest("POST", "/api/profile", {
         userId: user.id,
-        age: values.age,
-        biologicalSex: values.biologicalSex,
-        heightFt: values.heightFt,
-        heightIn: values.heightIn,
-        weightLb: values.weightLb,
-        activityLevel: values.activityLevel,
-        primaryGoal: values.primaryGoal,
+        age: result.data.age,
+        biologicalSex: result.data.biologicalSex,
+        heightFt: result.data.heightFt,
+        heightIn: result.data.heightIn,
+        weightLb: result.data.weightLb,
+        activityLevel: result.data.activityLevel,
+        primaryGoal: result.data.primaryGoal,
       });
       await refreshProfile();
       toast({ title: "Profile complete!", description: "Your personalized plan is being generated." });
@@ -180,7 +189,7 @@ export default function OnboardingPage() {
       <div className="flex-1 flex items-center justify-center p-6">
         <Card className="w-full max-w-lg">
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)}>
+            <form onSubmit={(e) => e.preventDefault()}>
               {currentStep === 1 && (
                 <>
                   <CardHeader>
@@ -201,8 +210,11 @@ export default function OnboardingPage() {
                               type="number"
                               placeholder="Enter your age"
                               data-testid="input-age"
-                              {...field}
-                              onChange={(e) => field.onChange(parseInt(e.target.value) || undefined)}
+                              value={field.value ?? ""}
+                              onBlur={field.onBlur}
+                              name={field.name}
+                              ref={field.ref}
+                              onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : undefined)}
                             />
                           </FormControl>
                           <FormMessage />
@@ -440,7 +452,8 @@ export default function OnboardingPage() {
                   </Button>
                 ) : (
                   <Button
-                    type="submit"
+                    type="button"
+                    onClick={onSubmit}
                     disabled={!canProceed() || isSubmitting}
                     data-testid="button-complete-profile"
                   >
