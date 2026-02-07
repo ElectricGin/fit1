@@ -48,6 +48,27 @@ export async function seedDatabase() {
     { name: "Single Leg Stand", description: "Basic balance exercise", category: "balance", muscleGroups: ["legs", "core"], difficulty: "beginner", isLowImpact: true, isChairBased: false, instructions: "Stand on one leg for 30 seconds" },
     { name: "Heel-to-Toe Walk", description: "Linear balance exercise", category: "balance", muscleGroups: ["legs"], difficulty: "beginner", isLowImpact: true, isChairBased: false, instructions: "Walk placing heel directly in front of toe" },
     { name: "Tree Pose", description: "Yoga balance pose", category: "balance", muscleGroups: ["legs", "core"], difficulty: "intermediate", isLowImpact: true, isChairBased: false, instructions: "Stand on one leg with other foot on inner thigh" },
+    
+    // Strength - Advanced
+    { name: "Archer Push-ups", description: "Advanced unilateral push-up for explosive upper body strength", category: "strength", muscleGroups: ["chest", "triceps", "shoulders"], difficulty: "advanced", isLowImpact: true, isChairBased: false, instructions: "Start in wide push-up position, shift weight to one arm while extending the other, push back up and alternate" },
+    { name: "Pistol Squats", description: "Single-leg squat requiring strength and balance mastery", category: "strength", muscleGroups: ["quadriceps", "glutes", "hamstrings", "core"], difficulty: "advanced", isLowImpact: true, isChairBased: false, instructions: "Stand on one leg, extend the other forward, squat down on the standing leg keeping balance, push back up" },
+    { name: "Plank to Push-up", description: "Dynamic core and upper body exercise combining plank and push-up", category: "strength", muscleGroups: ["core", "shoulders", "triceps", "chest"], difficulty: "advanced", isLowImpact: true, isChairBased: false, instructions: "Start in forearm plank, press up to full plank one arm at a time, lower back down and repeat" },
+    
+    // Cardio - Advanced
+    { name: "Burpees", description: "High-intensity full body cardio exercise", category: "cardio", muscleGroups: ["full_body", "core", "legs"], difficulty: "advanced", isLowImpact: false, isChairBased: false, instructions: "From standing, drop to push-up position, perform push-up, jump feet forward, explode upward with arms overhead" },
+    { name: "Squat Jumps", description: "Explosive plyometric lower body cardio", category: "cardio", muscleGroups: ["quadriceps", "glutes", "calves"], difficulty: "advanced", isLowImpact: false, isChairBased: false, instructions: "Perform a squat then explode upward into a jump, land softly and repeat" },
+    
+    // Mobility - Advanced
+    { name: "Thread the Needle", description: "Deep thoracic spine rotation stretch", category: "mobility", muscleGroups: ["back", "shoulders", "core"], difficulty: "intermediate", isLowImpact: true, isChairBased: false, instructions: "From all fours, slide one arm under body rotating spine, reach back up toward ceiling and repeat" },
+    { name: "World's Greatest Stretch", description: "Multi-joint mobility flow hitting all major areas", category: "mobility", muscleGroups: ["hips", "hamstrings", "back", "shoulders"], difficulty: "advanced", isLowImpact: true, isChairBased: false, instructions: "From lunge position, place both hands inside front foot, rotate torso opening chest toward front leg, return and switch" },
+    
+    // Flexibility - Advanced
+    { name: "Pigeon Pose", description: "Deep hip opener targeting hip flexors and glutes", category: "flexibility", muscleGroups: ["hip_flexors", "glutes", "hips"], difficulty: "intermediate", isLowImpact: true, isChairBased: false, instructions: "From all fours, slide one knee forward and extend opposite leg back, lower torso over front leg" },
+    { name: "Standing Forward Fold", description: "Full posterior chain stretch with gravity assistance", category: "flexibility", muscleGroups: ["hamstrings", "back", "calves"], difficulty: "intermediate", isLowImpact: true, isChairBased: false, instructions: "Stand with feet hip-width apart, hinge at hips and fold torso toward legs, let arms hang or hold elbows" },
+    
+    // Balance - Advanced
+    { name: "Warrior III Pose", description: "Advanced single-leg balance requiring full body engagement", category: "balance", muscleGroups: ["legs", "core", "back", "glutes"], difficulty: "advanced", isLowImpact: true, isChairBased: false, instructions: "Stand on one leg, hinge forward at hips extending other leg behind, arms forward creating a T-shape, hold" },
+    { name: "Single Leg Deadlift", description: "Balance and posterior chain exercise combining strength and stability", category: "balance", muscleGroups: ["hamstrings", "glutes", "core", "legs"], difficulty: "advanced", isLowImpact: true, isChairBased: false, instructions: "Stand on one leg, hinge forward at hips reaching toward ground while extending free leg behind, return to standing" },
   ];
 
   const insertedExercises = await db.insert(exercises).values(exerciseData).returning();
@@ -87,6 +108,27 @@ export async function seedDatabase() {
     { name: "Single Leg Stand", category: "balance", level: 1, xpRequired: 60, description: "Foundation of balance", exerciseId: insertedExercises[20].id },
     { name: "Heel-to-Toe Walk", category: "balance", level: 1, xpRequired: 70, description: "Linear balance challenge", exerciseId: insertedExercises[21].id },
     { name: "Tree Pose", category: "balance", level: 2, xpRequired: 120, description: "Advanced yoga balance", exerciseId: insertedExercises[22].id, parentNodeId: 21 },
+    
+    // Strength Tree - Level 3
+    { name: "Archer Push-ups", category: "strength", level: 3, xpRequired: 300, description: "Unilateral upper body mastery", exerciseId: insertedExercises[23].id, parentNodeId: 6 },
+    { name: "Pistol Squats", category: "strength", level: 3, xpRequired: 350, description: "Ultimate single-leg strength", exerciseId: insertedExercises[24].id, parentNodeId: 7 },
+    { name: "Plank to Push-up", category: "strength", level: 3, xpRequired: 280, description: "Dynamic core and upper body power", exerciseId: insertedExercises[25].id, parentNodeId: 8 },
+    
+    // Cardio Tree - Level 3
+    { name: "Burpees", category: "cardio", level: 3, xpRequired: 300, description: "Peak cardio intensity", exerciseId: insertedExercises[26].id, parentNodeId: 11 },
+    { name: "Squat Jumps", category: "cardio", level: 3, xpRequired: 280, description: "Explosive plyometric power", exerciseId: insertedExercises[27].id, parentNodeId: 12 },
+    
+    // Mobility Tree - Level 3
+    { name: "Thread the Needle", category: "mobility", level: 3, xpRequired: 250, description: "Deep spinal rotation mastery", exerciseId: insertedExercises[28].id, parentNodeId: 16 },
+    { name: "World's Greatest Stretch", category: "mobility", level: 3, xpRequired: 280, description: "Full-body mobility flow", exerciseId: insertedExercises[29].id, parentNodeId: 16 },
+    
+    // Flexibility Tree - Level 3
+    { name: "Pigeon Pose", category: "flexibility", level: 3, xpRequired: 250, description: "Deep hip opening mastery", exerciseId: insertedExercises[30].id, parentNodeId: 20 },
+    { name: "Standing Forward Fold", category: "flexibility", level: 3, xpRequired: 250, description: "Full posterior chain flexibility", exerciseId: insertedExercises[31].id, parentNodeId: 20 },
+    
+    // Balance Tree - Level 3
+    { name: "Warrior III Pose", category: "balance", level: 3, xpRequired: 300, description: "Advanced balance mastery", exerciseId: insertedExercises[32].id, parentNodeId: 23 },
+    { name: "Single Leg Deadlift", category: "balance", level: 3, xpRequired: 250, description: "Strength and balance fusion", exerciseId: insertedExercises[33].id, parentNodeId: 23 },
   ];
 
   const insertedNodes = await db.insert(skillTreeNodes).values(skillTreeData).returning();
