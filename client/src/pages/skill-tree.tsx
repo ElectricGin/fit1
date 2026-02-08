@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { 
   Dumbbell, Heart, Zap, Wind, Activity, Lock, CheckCircle, 
-  ChevronRight, Star, Target, CalendarPlus
+  ChevronRight, Star, Target, CalendarPlus, Play, ExternalLink, ListOrdered
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,6 +22,11 @@ import type { SkillTreeNode, UserSkillProgress, Exercise } from "@shared/schema"
 interface SkillNodeWithProgress extends SkillTreeNode {
   progress?: UserSkillProgress;
   exercise?: Exercise;
+}
+
+function getYouTubeEmbedUrl(url: string): string | null {
+  const match = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+  return match ? `https://www.youtube.com/embed/${match[1]}` : null;
 }
 
 const categoryConfig = {
@@ -170,6 +175,60 @@ function SkillDetails({
                 </div>
               )}
             </div>
+          </div>
+        )}
+
+        {/* Video tutorial */}
+        {node.exercise?.videoUrl && (
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              <Play className="w-4 h-4" />
+              <h4 className="font-medium text-sm">Video Tutorial</h4>
+            </div>
+            {getYouTubeEmbedUrl(node.exercise.videoUrl) ? (
+              <div className="relative w-full rounded-md overflow-hidden" style={{ paddingBottom: "56.25%" }}>
+                <iframe
+                  className="absolute inset-0 w-full h-full"
+                  src={getYouTubeEmbedUrl(node.exercise.videoUrl)!}
+                  title={`${node.name} tutorial`}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  data-testid="video-tutorial-embed"
+                />
+              </div>
+            ) : null}
+            <Button
+              variant="outline"
+              size="sm"
+              asChild
+            >
+              <a
+                href={node.exercise.videoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="link-video-tutorial"
+              >
+                <ExternalLink className="w-3.5 h-3.5 mr-1.5" />
+                Watch on YouTube
+              </a>
+            </Button>
+          </div>
+        )}
+
+        {/* Step-by-step instructions */}
+        {node.exercise?.instructions && (
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              <ListOrdered className="w-4 h-4" />
+              <h4 className="font-medium text-sm">How to Perform</h4>
+            </div>
+            <ol className="text-sm text-muted-foreground space-y-1.5 list-decimal list-inside">
+              {node.exercise.instructions.split('\n').filter(line => line.trim()).map((step, i) => (
+                <li key={i} className="leading-relaxed" data-testid={`instruction-step-${i}`}>
+                  {step.replace(/^\d+\.\s*/, '')}
+                </li>
+              ))}
+            </ol>
           </div>
         )}
 
