@@ -6,7 +6,16 @@ fit1 is an inclusive, AI-powered fitness companion application that uses compute
 
 The application targets users of any age (teenager to elderly) with any fitness level or goal, offering adaptive programming with safety guardrails including age-based modifications and low-impact alternatives.
 
-## Recent Changes (January 2026)
+## Recent Changes (February 2026)
+
+- **Exercise Video Tutorials & Instructions**: Each exercise in the Skill Tree now includes an embedded YouTube video tutorial and step-by-step text instructions
+  - YouTube videos are embedded directly in the skill detail panel
+  - "Watch on YouTube" button opens the video in a new tab
+  - Numbered step-by-step instructions shown under "How to Perform" section
+  - All 34 exercises have video URLs and detailed instructions in the database
+  - API route `/api/skill-tree` now joins exercise data (videoUrl, instructions) with skill nodes
+
+## Previous Changes (January 2026)
 
 - **Add to Calendar Feature**: Users can now schedule exercises from the Skill Tree directly to their calendar
   - Click on any unlocked skill, then "Add to Calendar" to schedule it for a specific date
